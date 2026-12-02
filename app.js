@@ -1,8 +1,3 @@
-const pdfPages = {
-  cNBn5miA8EA: 'https://www.andreastolpe.com/becoming-a-songwriter',
-  Xy0iWnI9qlg: 'https://ebassguitar.com/yt072-how-to-rock-out-and-play-alternate-fingering-on-the-bass-guitar/'
-};
-
 function addLink(container, url, label) {
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -44,25 +39,28 @@ function render() {
       const url = new URL(link.url);
       const id = url.hostname === 'www.youtube.com' && url.searchParams.get('v');
       if (id && /^[\w-]{11}$/.test(id)) {
-        const play = document.createElement('button');
-        play.type = 'button';
-        play.className = 'play';
-        play.textContent = 'Play here';
-        play.addEventListener('click', () => {
-          const player = document.createElement('iframe');
-          player.title = link.title;
-          player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1';
-          player.allow = 'autoplay; encrypted-media; picture-in-picture';
-          player.allowFullscreen = true;
-          player.referrerPolicy = 'strict-origin-when-cross-origin';
-          play.replaceWith(player);
-          player.focus();
+        const player = document.createElement('iframe');
+        player.title = link.title;
+        player.loading = 'lazy';
+        player.allow = 'encrypted-media; picture-in-picture';
+        player.allowFullscreen = true;
+        player.referrerPolicy = 'strict-origin-when-cross-origin';
+        details.addEventListener('toggle', () => {
+          if (details.open) player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?playsinline=1';
+          else player.removeAttribute('src');
         });
-        item.append(play);
+        item.append(player);
       }
       addLink(item, link.url, id ? 'Open on YouTube' : 'Open resource');
-      const pdf = pdfPages[id];
-      if (pdf) addLink(item, pdf, 'Get the companion PDF');
+      if (link.note) {
+        const note = document.createElement('p');
+        note.className = 'video-note';
+        note.textContent = 'From the video description: “' + link.note + '”';
+        item.append(note);
+      }
+      for (const url of link.pdfs || []) {
+        addLink(item, url, 'Get PDF or worksheet');
+      }
       list.append(item);
     });
     details.append(summary, list); card.append(tag, title, teacher, desc, details); results.append(card);
