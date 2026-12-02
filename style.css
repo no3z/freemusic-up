@@ -31,3 +31,4 @@
 .card li strong { display: block; margin-bottom: 8px; }
 .play { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 6px; background: #173c31; color: white; font: inherit; cursor: pointer; }
 .card iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #102320; margin-top: 8px; }
+.video-note { color: #52665a; line-height: 1.55; margin: 4px 0 12px; }
