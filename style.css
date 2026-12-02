@@ -25,3 +25,9 @@
   .card { padding: 16px; }
   .card h3 { margin-top: 12px; }
 }
+
+.card ul { list-style: none; padding: 0; }
+.card li { padding: 14px 0; border-top: 1px solid #e6ece5; }
+.card li strong { display: block; margin-bottom: 8px; }
+.play { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 6px; background: #173c31; color: white; font: inherit; cursor: pointer; }
+.card iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #102320; margin-top: 8px; }
