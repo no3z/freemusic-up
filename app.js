@@ -2,11 +2,13 @@ const results = document.querySelector('#results');
 const search = document.querySelector('#search');
 const count = document.querySelector('#count');
 const empty = document.querySelector('#empty');
+const clear = document.querySelector('#clear');
 let filter = 'Todos';
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function render() {
-  const query = normalize(search.value.trim());
-  const matches = courses.filter(course => (filter === 'Todos' || course.instrument === filter) && normalize([course.title, course.teacher, course.description, ...course.links.map(link => link.title)].join(' ')).includes(query));
+  const terms = normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+  clear.hidden = !search.value;
+  const matches = courses.filter(course => (filter === 'Todos' || course.instrument === filter) && terms.every(term => normalize([course.title, course.instrument, course.teacher, course.description, ...course.links.map(link => link.title)].join(' ')).includes(term)));
   results.replaceChildren();
   count.textContent = `${matches.length} ${matches.length === 1 ? 'curso' : 'cursos'}`;
   empty.hidden = matches.length > 0;
@@ -24,6 +26,11 @@ function render() {
     details.append(summary, list); card.append(tag, title, teacher, desc, details); results.append(card);
   });
 }
+clear.addEventListener('click', () => {
+  search.value = '';
+  search.focus();
+  render();
+});
 search.addEventListener('input', render);
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => { filter = button.dataset.filter; document.querySelectorAll('[data-filter]').forEach(item => { const active = item === button; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); }); render(); }));
 render();
