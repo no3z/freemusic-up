@@ -52,3 +52,15 @@
 #lesson-list { display: grid; gap: 8px; padding-left: 26px; }
 #lesson-list button { width: 100%; text-align: left; }
 #lesson-list [aria-current] { border-color: #285d45; background: #edf5e6; }
+
+#learning-route { padding: clamp(16px, 4vw, 28px); background: white; border: 1px solid #dfe7df; border-radius: 14px; }
+#learning-route h2 { margin: 0 0 16px; }
+.route-selectors { display: flex; flex-wrap: wrap; gap: 12px; }
+.route-selectors label { display: grid; gap: 6px; flex: 1 1 130px; }
+.route-selectors select { min-height: 44px; padding: 8px; border: 1px solid #d5ded6; border-radius: 8px; background: #f5f7f3; color: #142724; font: inherit; }
+.route-list { padding-left: 26px; }
+.route-stage { padding: 12px 0; border-top: 1px solid #e6ece5; }
+.route-stage p, .practice p { margin: 8px 0 12px; color: #52665a; }
+.route-status { margin-left: 10px; }
+.practice { background: #edf5e6; border-radius: 8px; padding: 12px; margin-top: 12px; }
+.practice h4 { margin: 0; }
