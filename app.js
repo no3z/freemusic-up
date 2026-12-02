@@ -10,6 +10,10 @@ const lessonList = document.querySelector('#lesson-list');
 const storageKey = 'music-library-progress-v1';
 const courseKey = course => JSON.stringify([course.instrument, course.title, course.teacher]);
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const routeInstrument = document.querySelector('#route-instrument');
+const routeLevel = document.querySelector('#route-level');
+const routeSteps = document.querySelector('#route-steps');
+const catalogByKey = new Map(courses.map(course => [courseKey(course), course]));
 let filter = 'All';
 let progress = { completed: {}, last: null };
 let storageAvailable = true;
@@ -47,6 +51,33 @@ function completed(course) {
   return progress.completed[courseKey(course)] || [];
 }
 
+function route() {
+  return learningRoutes[routeInstrument.value + ' ' + routeLevel.value].map(stage => ({
+    course: catalogByKey.get(JSON.stringify(stage.course)),
+    practice: stage.practice
+  }));
+}
+
+function courseDone(course) {
+  return course.links.every(link => completed(course).includes(link.url));
+}
+
+function renderRoute() {
+  const stages = route();
+  const next = stages.find(stage => !courseDone(stage.course));
+  const list = node('ol', '', 'route-list');
+  for (const { course, practice } of stages) {
+    const item = node('li', '', 'route-stage');
+    const done = courseDone(course);
+    item.append(node('strong', course.title), node('p', practice),
+      button(done ? 'Review' : course === next?.course ? 'Continue path' : 'Open course',
+        () => openCourse(course), course === next?.course ? 'action' : 'secondary'));
+    if (done) item.append(node('span', 'Completed', 'route-status'));
+    list.append(item);
+  }
+  routeSteps.replaceChildren(node('p', `${stages.filter(stage => courseDone(stage.course)).length} of ${stages.length} steps completed`), list);
+}
+
 function save() {
   try {
     localStorage.setItem(storageKey, JSON.stringify(progress));
@@ -54,6 +85,7 @@ function save() {
     storageAvailable = false;
   }
   renderDashboard();
+  renderRoute();
 }
 
 function renderDashboard() {
@@ -61,7 +93,7 @@ function renderDashboard() {
   dashboard.replaceChildren(node('h2', 'Your learning'), node('p', `${done} of ${courses.length} courses completed`));
   const recent = courses.find(course => courseKey(course) === progress.last?.course);
   if (recent) dashboard.append(button('Resume ' + recent.title, () => openCourse(recent, progress.last.url)));
-  else dashboard.append(button('Start a beginner course', () => openCourse(courses.find(course => course.level === 'Beginner' && (filter === 'All' || course.instrument === filter)))));
+  else dashboard.append(button('Start your path', () => openCourse((route().find(stage => !courseDone(stage.course)) || route()[0]).course)));
   dashboard.append(node('p', storageAvailable ? 'Progress is saved in this browser.' : 'Progress is available for this visit only.', 'storage-note'));
 }
 
@@ -106,6 +138,18 @@ function showLesson(course, index) {
     render();
   }));
   if (index + 1 < course.links.length) actions.append(button('Next lesson', () => showLesson(course, index + 1), 'secondary'));
+  const stages = route();
+  const stageIndex = stages.findIndex(stage => stage.course === course);
+  if (stageIndex >= 0) {
+    const practice = node('section', '', 'practice');
+    practice.append(node('h4', 'Practice goal'), node('p', stages[stageIndex].practice));
+    lesson.append(practice);
+    if (courseDone(course)) {
+      const next = stages.slice(stageIndex + 1).find(stage => !courseDone(stage.course));
+      if (next) actions.append(button('Next course in path', () => openCourse(next.course)));
+      else if (stages.every(stage => courseDone(stage.course))) lesson.append(node('p', 'Learning path complete.'));
+    }
+  }
   lesson.append(actions);
 
   lessonList.replaceChildren(...course.links.map((resource, position) => {
@@ -170,3 +214,14 @@ filters.forEach(button => button.addEventListener('click', () => {
 }));
 renderDashboard();
 render();
+
+if (progress.path && Object.hasOwn(learningRoutes, progress.path.join(' '))) {
+  [routeInstrument.value, routeLevel.value] = progress.path;
+}
+for (const select of [routeInstrument, routeLevel]) {
+  select.addEventListener('change', () => {
+    progress.path = [routeInstrument.value, routeLevel.value];
+    save();
+  });
+}
+renderRoute();
