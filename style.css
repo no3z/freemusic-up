@@ -64,3 +64,7 @@
 .route-status { margin-left: 10px; }
 .practice { background: #edf5e6; border-radius: 8px; padding: 12px; margin-top: 12px; }
 .practice h4 { margin: 0; }
+
+.nav-links { display: flex; gap: 22px; }
+.nav-links a { font-size: .9rem; text-decoration: none; color: #c5d5cd; padding: 6px 0; border-bottom: 2px solid transparent; }
+.nav-links a:hover, .nav-links a[aria-current] { color: white; border-color: #c9ee9a; }

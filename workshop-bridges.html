@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c1b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Bridges | Music Library</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="workshop.css">
+<script defer src="workshop.js"></script>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="index.html"><span class="mark">♫</span> Music Library</a><nav class="nav-links" aria-label="Sections"><a href="index.html">Courses</a><a href="workshops.html" aria-current="page">Workshops</a></nav></div></header>
+
+<section class="hero t-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="workshops.html">Workshops</a> <span aria-hidden="true">/</span> Bridges</p>
+    <p class="eyebrow">WORKSHOP · 10 CHAPTERS</p>
+    <h1>The bridge <em>formula</em></h1>
+    <p class="intro question-intro">“What is the formula for bridges? How do I know which chords go where?”</p>
+    <p class="intro">There is a kind of formula, yes. Once you understand the job each chord does, writing bridges becomes much easier. The trick is knowing <strong>where you're coming from, where you want to go, and how much tension you want to build along the way</strong>.</p>
+    <p class="legend dark"><span class="ch-demo home">Em</span> back home (tonic) <span class="ch-demo dom">B7</span> dominant preparing the return <span class="ch-demo">Am</span> other chords</p>
+    <div class="t-hero-links">
+      <a class="primary" href="#degrees">Start with the seven degrees</a>
+      <a class="ghost" href="#algorithm">Jump to the algorithm</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap t-layout">
+<aside id="contents" class="t-toc" aria-label="Contents">
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+      <li><a href="#degrees">The seven degrees</a></li>
+      <li><a href="#formula">The basic formula</a></li>
+      <li><a href="#dominant">The dominant trick</a></li>
+      <li><a href="#minor">Writing in minor</a></li>
+      <li><a href="#ten-bridges">Ten bridge formulas</a></li>
+      <li><a href="#your-songs">Applied to your songs</a></li>
+      <li><a href="#next-chord">Which chord comes next</a></li>
+      <li><a href="#inversions">Inversions</a></li>
+      <li><a href="#eight-bars">An 8-bar bridge</a></li>
+      <li><a href="#algorithm">The mental algorithm</a></li>
+    </ol>
+  </details>
+</aside>
+
+<main class="t-main">
+
+<section id="degrees" class="chapter">
+  <h2><span class="num">1</span>Learn the seven degrees of a key</h2>
+  <p class="lead">We use C major because it's very visual.</p>
+  <div class="degrees">
+    <div class="f-tonic"><b>I</b><span class="chord">C</span><small>Tonic</small><em>Home, stability</em></div>
+    <div class="f-sub"><b>ii</b><span class="chord">Dm</span><small>Subdominant</small><em>Movement</em></div>
+    <div class="f-tonic"><b>iii</b><span class="chord">Em</span><small>Tonic substitute</small><em>Melancholy</em></div>
+    <div class="f-sub"><b>IV</b><span class="chord">F</span><small>Subdominant</small><em>Opening, emotion</em></div>
+    <div class="f-dom"><b>V</b><span class="chord">G</span><small>Dominant</small><em>Tension, anticipation</em></div>
+    <div class="f-tonic"><b>vi</b><span class="chord">Am</span><small>Relative minor</small><em>Nostalgia</em></div>
+    <div class="f-dom"><b>vii°</b><span class="chord">Bdim</span><small>Dominant</small><em>Instability</em></div>
+  </div>
+  <p class="legend"><span class="sw f-tonic"></span> Tonic <span class="sw f-sub"></span> Subdominant <span class="sw f-dom"></span> Dominant</p>
+  <p>The formula for any major key is always:</p>
+  <div class="formula-row"><span>I<small>major</small></span><span>ii<small>minor</small></span><span>iii<small>minor</small></span><span>IV<small>major</small></span><span>V<small>major</small></span><span>vi<small>minor</small></span><span>vii°<small>diminished</small></span></div>
+  <p>You can move it to any key:</p>
+  <div class="t-table-wrap"><table class="t-table center">
+    <thead><tr><th>Degree</th><th>C major</th><th>D major</th><th>G major</th><th>A major</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">I</th><td>C</td><td>D</td><td>G</td><td>A</td></tr>
+      <tr><th scope="row">ii</th><td>Dm</td><td>Em</td><td>Am</td><td>Bm</td></tr>
+      <tr><th scope="row">iii</th><td>Em</td><td>F#m</td><td>Bm</td><td>C#m</td></tr>
+      <tr><th scope="row">IV</th><td>F</td><td>G</td><td>C</td><td>D</td></tr>
+      <tr><th scope="row">V</th><td>G</td><td>A</td><td>D</td><td>E</td></tr>
+      <tr><th scope="row">vi</th><td>Am</td><td>Bm</td><td>Em</td><td>F#m</td></tr>
+      <tr><th scope="row">vii°</th><td>Bdim</td><td>C#dim</td><td>F#dim</td><td>G#dim</td></tr>
+    </tbody>
+  </table></div>
+  <p>Now you have a map of the chords that belong to each key.</p>
+</section>
+
+<section id="formula" class="chapter">
+  <h2><span class="num">2</span>The basic bridge formula</h2>
+  <div class="journey">
+    <div><b>Move away</b><span>vi</span></div>
+    <div><b>Explore</b><span>IV</span></div>
+    <div><b>Build tension</b><span>ii → V</span></div>
+    <div class="home"><b>Return</b><span>I</span></div>
+  </div>
+  <p>In C major:</p>
+  <p class="prog">Am → F → Dm → G → C</p>
+  <p>That final C would already be the start of the chorus. Imagine your song uses:</p>
+  <div class="song-map">
+    <div><b>Verse</b><p class="prog">C G Am F</p><p class="prog">C G Am F</p></div>
+    <div><b>Chorus</b><p class="prog">C G Am F</p><p class="prog">C G Am F</p></div>
+    <div class="hl"><b>Bridge</b><p class="prog">Am Am F F</p><p class="prog">Dm Dm G G7</p></div>
+    <div><b>Chorus</b><p class="prog">C G Am F</p></div>
+  </div>
+  <p class="callout">You've used almost the same chords as the rest of the song, but changed their <strong>function, length and order</strong>.</p>
+</section>
+
+<section id="dominant" class="chapter">
+  <h2><span class="num">3</span>The most important trick of all: the dominant</h2>
+  <p class="lead">If you know which chord you want to return to, you can work out which chord to put right before it.</p>
+  <p>Find its perfect fifth, that is, <strong>seven semitones above</strong>. Build a major chord on that note and, for more tension, add the minor seventh.</p>
+  <div class="dom-finder">
+    <label>I want to land on <select id="dom-target"></select></label>
+    <p class="dom-result" aria-live="polite"></p>
+  </div>
+  <details class="more">
+    <summary>Show the full table</summary>
+    <div class="t-table-wrap"><table class="t-table center">
+      <thead><tr><th>I want to land on…</th><th>Put before it…</th><th>With more tension</th></tr></thead>
+      <tbody id="dom-table">
+        <tr><td>C or Cm</td><td>G</td><td>G7</td></tr>
+        <tr><td>D or Dm</td><td>A</td><td>A7</td></tr>
+        <tr><td>E or Em</td><td>B</td><td>B7</td></tr>
+        <tr><td>F or Fm</td><td>C</td><td>C7</td></tr>
+        <tr><td>G or Gm</td><td>D</td><td>D7</td></tr>
+        <tr><td>A or Am</td><td>E</td><td>E7</td></tr>
+        <tr><td>B or Bm</td><td>F#</td><td>F#7</td></tr>
+        <tr><td>Bb or Bbm</td><td>F</td><td>F7</td></tr>
+        <tr><td>Eb or Ebm</td><td>Bb</td><td>Bb7</td></tr>
+        <tr><td>Ab or Abm</td><td>Eb</td><td>Eb7</td></tr>
+        <tr><td>Db or Dbm</td><td>Ab</td><td>Ab7</td></tr>
+        <tr><td>F# or F#m</td><td>C#</td><td>C#7</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+  <p>For example, if your chorus starts on <strong>Em</strong>, you already know the bridge can end on <strong>B7</strong>:</p>
+  <div class="slots"><span>?</span><span>?</span><span>?</span><span class="chord dom">B7</span><span class="arrow">→</span><span class="chord home">Em</span></div>
+  <p>Now you only have to solve the first three chords. You can even strengthen the arrival with a suspension:</p>
+  <p class="prog">Am → C → B7sus4 → B7 → Em</p>
+  <p>Try it on a keyboard: you'll immediately recognise the feeling of wanting to go home.</p>
+</section>
+
+<section id="minor" class="chapter">
+  <h2><span class="num">4</span>What happens when you write in minor?</h2>
+  <p class="lead">Worth digging into, given the kind of music you make. The formula of the natural minor scale is:</p>
+  <div class="formula-row"><span>i<small>minor</small></span><span>ii°<small>dim</small></span><span>III<small>major</small></span><span>iv<small>minor</small></span><span>v<small>minor</small></span><span>VI<small>major</small></span><span>VII<small>major</small></span></div>
+  <p>For example, E minor:</p>
+  <div class="degrees compact">
+    <div><b>i</b><span class="chord">Em</span></div>
+    <div><b>ii°</b><span class="chord">F#dim</span></div>
+    <div><b>III</b><span class="chord">G</span></div>
+    <div><b>iv</b><span class="chord">Am</span></div>
+    <div><b>v</b><span class="chord">Bm</span></div>
+    <div><b>VI</b><span class="chord">C</span></div>
+    <div><b>VII</b><span class="chord">D</span></div>
+  </div>
+  <h3>A wonderful trick</h3>
+  <p>You can turn the minor fifth degree into a major chord using the <strong>harmonic minor scale</strong>.</p>
+  <div class="compare">
+    <div><small>Natural</small><p class="prog">Em → Am → Bm → Em</p></div>
+    <div class="hl"><small>Harmonic</small><p class="prog">Em → Am → B7 → Em</p></div>
+  </div>
+  <p>The second progression pulls much harder towards Em, because B7 contains a <strong>D♯ that wants to resolve to E</strong>.</p>
+</section>
+
+<section id="ten-bridges" class="chapter">
+  <h2><span class="num">5</span>Ten reusable bridge formulas</h2>
+  <p class="lead">In E minor so you can try them straight away. The final Em stands for the return to the chorus.</p>
+  <div class="bridges">
+    <article><span class="idx">1</span><h3>Emotional pop</h3><p class="prog">C → D → Am → B7 → Em</p><p>Great for lifting a chorus.</p></article>
+    <article><span class="idx">2</span><h3>Melancholic</h3><p class="prog">Am → C → G → D → Em</p><p>Softer and more open.</p></article>
+    <article><span class="idx">3</span><h3>Dramatic</h3><p class="prog">Cmaj7 → Am7 → B7sus4 → B7 → Em</p><p>Ideal for dropping the drums and leaving the vocal exposed.</p></article>
+    <article><span class="idx">4</span><h3>Descending bass</h3><p class="prog">Em → D/F# → G → Am</p><p class="prog">C → Bm → Am → B7 → Em</p><p>The second half has a very recognisable falling bassline.</p></article>
+    <article><span class="idx">5</span><h3>Epic</h3><p class="prog">C → G → D → Am</p><p class="prog">C → D → B7 → B7 → Em</p><p>Works very well if you keep stacking instruments.</p></article>
+    <article><span class="idx">6</span><h3>Dark and cinematic</h3><p class="prog">Am → F → B7 → B7 → Em</p><p>The F natural adds a Phrygian colour, foreign to natural E minor.</p></article>
+    <article><span class="idx">7</span><h3>Funky or electronic</h3><p class="prog">Am7 → D7 → Gmaj7 → B7 → Em</p><p>Very fluid harmonic movement.</p></article>
+    <article><span class="idx">8</span><h3>Minimalist</h3><p class="prog">Cmaj7 → Cmaj7 → B7 → B7 → Em</p><p>You only need two chords and good automation.</p></article>
+    <article><span class="idx">9</span><h3>Bright</h3><p class="prog">G → D → C → D → Em</p><p>Start from the relative major and give a moment of emotional relief.</p></article>
+    <article><span class="idx">10</span><h3>Strange, psychedelic</h3><p class="prog">Cmaj7 → Fmaj7 → Am9 → B7 → Em</p><p>Brings back a borrowed chord to surprise.</p></article>
+  </div>
+  <p class="note">They are starting points. The melody will decide which ones work best.</p>
+</section>
+
+<section id="your-songs" class="chapter">
+  <h2><span class="num">6</span>Applied to your own songs</h2>
+  <div class="cards two song-cards">
+    <article class="mini-card">
+      <p class="eyebrow">SUPERFULLER · F MINOR</p>
+      <p>Main progression, roughly:</p>
+      <p class="prog">Fm Fm C C</p>
+      <p>Chords of F natural minor, plus the major dominant C or C7:</p>
+      <p class="prog plain">Fm Gdim Ab Bbm Cm Db Eb</p>
+      <ul class="ticks">
+        <li>The bridge can start on D♭, A♭ or B♭m.</li>
+        <li>It can explore chords you haven't used yet.</li>
+        <li>It can end on C7 to return to Fm.</li>
+      </ul>
+      <h4>The one in the remix</h4>
+      <p class="prog">Dbmaj9 → Abmaj7/C → Bbm9 → C9sus4 → C9 → Fm</p>
+      <h4>Other options</h4>
+      <dl class="variants">
+        <dt>More pop</dt><dd class="prog">Db → Ab → Bbm → C7 → Fm</dd>
+        <dt>Sadder</dt><dd class="prog">Bbm → Fm/Ab → Db → C7 → Fm</dd>
+        <dt>More cinematic</dt><dd class="prog">Dbmaj7 → Eb → Abmaj7 → C7 → Fm</dd>
+        <dt>Darker</dt><dd class="prog">Bbm → Gb → C7sus4 → C7 → Fm</dd>
+      </dl>
+      <p>They all share the same logic: they move away from F minor and prepare its return.</p>
+    </article>
+    <article class="mini-card">
+      <p class="eyebrow">RUN OUT OF IDEAS · E DORIAN</p>
+      <p>You use:</p>
+      <p class="prog">Em Em F#m F#m</p>
+      <p>This fits <strong>E Dorian</strong> very well, a minor mode with a major sixth. Its chords:</p>
+      <p class="prog plain">Em F#m G A Bm C#dim D</p>
+      <p>You have <strong>A major</strong> instead of Am, and <strong>F♯m</strong> instead of F♯dim. A very useful colour for electronica, funk and alternative rock.</p>
+      <h4>The one in the remix</h4>
+      <p class="prog">Bm7 → Gadd9 → Dmaj7 → A6 → Em</p>
+      <p class="note">A softer, modal return.</p>
+      <h4>Other options</h4>
+      <p class="prog">G → D → A → B7 → Em</p>
+      <p class="prog">Bm → A → G → F#m → Em</p>
+      <p class="prog">Gmaj7 → A → Bm7 → D → Em</p>
+      <p class="prog">F#m7 → A → Gmaj7 → B7 → Em</p>
+      <p>B7 brings a tension from outside the Dorian mode, perfectly usable for the return.</p>
+    </article>
+  </div>
+</section>
+
+<section id="next-chord" class="chapter">
+  <h2><span class="num">7</span>How do I know which chord comes next?</h2>
+  <p class="lead">A small dictionary of common moves.</p>
+  <div class="moves">
+    <div><b>I</b><span>→</span><p>Any degree</p></div>
+    <div><b>ii</b><span>→</span><p>V · IV · vii°</p></div>
+    <div><b>iii</b><span>→</span><p>vi · IV · ii</p></div>
+    <div><b>IV</b><span>→</span><p>V · I · ii · vi</p></div>
+    <div><b>V</b><span>→</span><p>I · vi · IV</p></div>
+    <div><b>vi</b><span>→</span><p>IV · ii · V</p></div>
+    <div><b>vii°</b><span>→</span><p>I · iii</p></div>
+  </div>
+  <p class="note">These are frequent moves in tonal harmony and pop. They are not rules.</p>
+  <h3>Common tones between chords</h3>
+  <p>A lovely technique: keep notes in common between chords.</p>
+  <div class="common" aria-label="Common tones between Em, C, Am and F">
+    <div><b>Em</b><span class="n-e">E</span><span class="n-g">G</span><span>B</span></div>
+    <div><b>C</b><span>C</span><span class="n-e">E</span><span class="n-g">G</span></div>
+    <div><b>Am</b><span>A</span><span class="n-c">C</span><span class="n-e">E</span></div>
+    <div><b>F</b><span>F</span><span class="n-a">A</span><span class="n-c">C</span></div>
+  </div>
+  <p>Em and C share two notes, C and Am share two notes, Am and F share two notes. That's why you can get very natural movement even when bringing in chords from outside the key.</p>
+</section>
+
+<section id="inversions" class="chapter">
+  <h2><span class="num">8</span>The secret to more professional-sounding chords</h2>
+  <p class="lead">Inversions.</p>
+  <div class="compare">
+    <div>
+      <small>Root position</small>
+      <table class="t-table voicing"><tbody>
+        <tr><th>C</th><td>C4</td><td>E4</td><td>G4</td></tr>
+        <tr><th>Am</th><td>A3</td><td>C4</td><td>E4</td></tr>
+        <tr><th>F</th><td>F3</td><td>A3</td><td>C4</td></tr>
+        <tr><th>G</th><td>G3</td><td>B3</td><td>D4</td></tr>
+      </tbody></table>
+    </div>
+    <div class="hl">
+      <small>Moving each note as little as possible</small>
+      <table class="t-table voicing"><tbody>
+        <tr><th>C</th><td>C4</td><td>E4</td><td>G4</td></tr>
+        <tr><th>Am</th><td>C4</td><td>E4</td><td>A4</td></tr>
+        <tr><th>F</th><td>C4</td><td>F4</td><td>A4</td></tr>
+        <tr><th>G</th><td>B3</td><td>D4</td><td>G4</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p>And let a bass synth play the roots:</p>
+  <p class="prog plain">C2 A1 F1 G1</p>
+  <p>The upper chords move much more smoothly. This is called <strong>voice leading</strong>, and it's one of the things that can make the biggest difference in your writing.</p>
+</section>
+
+<section id="eight-bars" class="chapter">
+  <h2><span class="num">9</span>Laying out the chords of an eight-bar bridge</h2>
+  <p class="lead">For example, in E minor:</p>
+  <ol class="bars">
+    <li style="--span:2"><b>Cmaj7</b><span>1 · The drums disappear</span><span>2 · An intimate melody enters</span></li>
+    <li style="--span:2"><b>G</b><span>3 · A pad appears</span><span>4 · Synth answer</span></li>
+    <li style="--span:2"><b>Am7</b><span>5 · The bass enters</span><span>6 · Percussion starts</span></li>
+    <li style="--span:1"><b>B7sus4</b><span>7 · Drum fill and rising filter</span></li>
+    <li style="--span:1"><b>B7</b><span>8 · Cut on the last beat</span></li>
+    <li style="--span:1" class="home"><b>Em</b><span>9 · The full chorus returns</span></li>
+  </ol>
+  <p>The chords start out lasting two bars and end up lasting one. This is called <strong>harmonic rhythm</strong>.</p>
+  <p class="callout">Speeding up the chord changes is another way to build tension without raising the volume or the tempo.</p>
+</section>
+
+<section id="algorithm" class="chapter">
+  <h2><span class="num">10</span>The mental algorithm for writing a bridge</h2>
+  <ol class="steps algo">
+    <li>Identify the key or mode.</li>
+    <li>Write down its seven chords.</li>
+    <li>Mark the ones already used in the song.</li>
+    <li>Look for an interesting chord that hasn't appeared yet.</li>
+    <li>Check which chord the chorus starts on.</li>
+    <li>Work out its dominant.</li>
+    <li>Build a four-chord path between the two.</li>
+    <li>Try inversions so the notes move smoothly.</li>
+    <li>Check that the melody fits.</li>
+    <li>Strip instruments and prepare their return.</li>
+  </ol>
+
+  <h3>If you memorise only two formulas</h3>
+  <div class="compare big">
+    <div><small>Songs in major</small><p class="formula">vi → IV → ii → V7 → I</p></div>
+    <div><small>Songs in minor</small><p class="formula">VI → III → iv → V7 → i</p></div>
+  </div>
+
+  <h3>The bridge-making machine</h3>
+  <p>The minor formula, in several keys:</p>
+  <div class="t-table-wrap"><table class="t-table machine">
+    <thead><tr><th>Key</th><th>Bridge</th><th>Return</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Am</th><td class="prog">F C Dm E7</td><td class="chord home">Am</td></tr>
+      <tr><th scope="row">Em</th><td class="prog">C G Am B7</td><td class="chord home">Em</td></tr>
+      <tr><th scope="row">Dm</th><td class="prog">Bb F Gm A7</td><td class="chord home">Dm</td></tr>
+      <tr><th scope="row">Fm</th><td class="prog">Db Ab Bbm C7</td><td class="chord home">Fm</td></tr>
+      <tr><th scope="row">Cm</th><td class="prog">Ab Eb Fm G7</td><td class="chord home">Cm</td></tr>
+      <tr><th scope="row">Bm</th><td class="prog">G D Em F#7</td><td class="chord home">Bm</td></tr>
+      <tr><th scope="row">Gm</th><td class="prog">Eb Bb Cm D7</td><td class="chord home">Gm</td></tr>
+      <tr><th scope="row">F#m</th><td class="prog">D A Bm C#7</td><td class="chord home">F#m</td></tr>
+    </tbody>
+  </table></div>
+  <p class="callout">Start with it, change a chord, add sevenths and ninths, play with inversions and listen to the emotion each combination creates.</p>
+</section>
+
+<nav class="next-workshop" aria-label="More workshops"><a href="workshop-songwriting.html"><small>Previous workshop</small><b>← Songwriting &amp; production</b></a></nav>
+<a class="to-top" href="#contents">↑ Back to contents</a>
+</main>
+</div>
+
+<footer><div class="wrap"><strong>Music Library</strong><p>Workshops: working notes on songwriting, production and harmony. The numbers are starting points, not rules.</p></div></footer>
+</body>
+</html>
