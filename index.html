@@ -1,1 +1,73 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101c1b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><title>Music Library | Free lessons and resources</title><link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="routes.js"></script><script defer src="app.js"></script></head><body><header><div class="wrap nav"><a class="brand" href="#inicio"><span class="mark">♫</span> Music Library</a><nav class="nav-links" aria-label="Sections"><a href="#plataformas">Platforms</a><a href="workshops.html">Workshops</a></nav></div></header><main id="inicio"><section id="cursos" class="catalog wrap"><div class="heading"><h1>Learn at your own pace</h1><p>Free guitar, bass and piano lessons, ordered by suggested difficulty.</p></div><section id="progress" class="progress-panel" aria-label="Your progress"></section><section id="learning-route" aria-label="Guided learning path"><h2>Guided learning path</h2><div class="route-selectors"><label>Instrument <select id="route-instrument"><option>Guitar</option><option>Bass</option><option>Piano</option></select></label><label>Level <select id="route-level"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label></div><div id="route-steps"></div></section><div class="controls"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search courses, techniques or instructors" aria-label="Search courses"></label><button id="clear" type="button" hidden>Clear search</button><div class="filters" role="group" aria-label="Filter by instrument"><button class="active" data-filter="All" aria-pressed="true">All</button><button data-filter="Guitar" aria-pressed="false">Guitar</button><button data-filter="Bass" aria-pressed="false">Bass</button><button data-filter="Piano" aria-pressed="false">Piano</button></div></div><p id="count" class="count" aria-live="polite"></p><div id="results"></div><p id="empty" hidden>No courses match. Try a different search or instrument.</p></section><section id="plataformas" class="wrap platforms"><p class="eyebrow">KEEP LEARNING</p><h2>Free learning platforms</h2><div class="platform-links"><a href="https://www.justinguitar.com/en/fc-index.php">JustinGuitar</a><a href="https://www.youtube.com/@BassBuzz">BassBuzz</a><a href="https://www.youtube.com/@MartyMusic">Marty Music</a><a href="https://www.youtube.com/@studybass">studybass</a><a href="https://www.youtube.com/@OpenStudio">Open Studio</a><a href="https://www.youtube.com/@Licklibrary">Licklibrary</a><a href="https://www.youtube.com/@Pianote">Pianote</a></div></section></main><footer><div class="wrap"><strong>Music Library</strong><p>Independent collection of free resources inspired by Pickup Music courses. Topics and difficulty levels are editorial estimates.</p></div></footer><dialog id="classroom" aria-labelledby="course-title"><div class="classroom-header"><h2 id="course-title"></h2><form method="dialog"><button class="secondary">Close</button></form></div><div id="lesson"></div><ol id="lesson-list"></ol></dialog></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c1b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Music Library | Free lessons, theory and songwriting</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="index.html"><span class="mark">♫</span> Music Library</a><nav class="nav-links" aria-label="Sections"><a href="courses.html">Courses</a><a href="theory.html">Theory</a><a href="guitar.html">Guitar</a><a href="songwriting.html">Songwriting</a><a href="reggae.html">Reggae &amp; Dub</a></nav></div></header>
+
+<section class="hero t-hero home-hero">
+  <div class="wrap">
+    <p class="eyebrow">FREE MUSIC LIBRARY</p>
+    <h1>Play it, understand it, <em>write it</em></h1>
+    <p class="intro">Free guitar, bass and piano courses, the theory behind the chords, a guitar fast track, practical songwriting and production, and a rhythm method for reggae and dub. Pick a section and go at your own pace.</p>
+  </div>
+</section>
+
+<main class="wrap hub">
+  <div class="hub-grid sections">
+    <a class="hub-card" href="courses.html">
+      <span class="tag">Play</span>
+      <h2>Courses</h2>
+      <p>98 free courses and 250 lessons for guitar, bass and piano, ordered by difficulty, with guided learning paths and progress saved in your browser.</p>
+      <ul class="hub-topics"><li>Guitar</li><li>Bass</li><li>Piano</li><li>Learning paths</li></ul>
+      <span class="hub-go">Browse courses →</span>
+    </a>
+    <a class="hub-card" href="theory.html">
+      <span class="tag">Understand</span>
+      <h2>Theory</h2>
+      <p>The seven degrees of a key, what each chord does, the dominant trick, minor and Dorian keys, voice leading and a formula for writing bridges.</p>
+      <ul class="hub-topics"><li>Degrees</li><li>Dominant</li><li>Minor keys</li><li>Inversions</li><li>Bridges</li></ul>
+      <span class="hub-go">Open theory →</span>
+    </a>
+    <a class="hub-card" href="guitar.html">
+      <span class="tag">Guitar</span>
+      <h2>Guitar fast track</h2>
+      <p>A level-by-level route and a one-page reference: every note on the fretboard, chord shapes, the five pentatonic positions, chords and progressions in any key, modes, the circle of fifths and a capo calculator.</p>
+      <ul class="hub-topics"><li>Fretboard</li><li>Chords</li><li>Pentatonic</li><li>Keys</li><li>Modes</li></ul>
+      <span class="hub-go">Open guitar →</span>
+    </a>
+    <a class="hub-card" href="songwriting.html">
+      <span class="tag">Write</span>
+      <h2>Songwriting &amp; production</h2>
+      <p>Song structure as a rollercoaster, hooks, drum patterns you can play, breaks, acid lines, decorating a song, writing by subtraction and mastering levels.</p>
+      <ul class="hub-topics"><li>Structure</li><li>Hooks</li><li>Drums</li><li>Acid</li><li>Mastering</li></ul>
+      <span class="hub-go">Open songwriting →</span>
+    </a>
+    <a class="hub-card" href="reggae.html">
+      <span class="tag">Groove</span>
+      <h2>Reggae &amp; dub rhythm</h2>
+      <p>How to practise rhythm, an atlas of riddims from ska to modern dub with playable grids, funk and neo-soul feel, dub as a version practice and a four-week programme.</p>
+      <ul class="hub-topics"><li>Riddims</li><li>Skank</li><li>Dub</li><li>Funk</li><li>Practice plan</li></ul>
+      <span class="hub-go">Open reggae &amp; dub →</span>
+    </a>
+  </div>
+
+  <section class="home-platforms">
+    <p class="eyebrow">KEEP LEARNING</p>
+    <h2>Free learning platforms</h2>
+    <div class="platform-links"><a href="https://www.justinguitar.com/en/fc-index.php">JustinGuitar</a><a href="https://www.youtube.com/@BassBuzz">BassBuzz</a><a href="https://www.youtube.com/@MartyMusic">Marty Music</a><a href="https://www.youtube.com/@studybass">studybass</a><a href="https://www.youtube.com/@OpenStudio">Open Studio</a><a href="https://www.youtube.com/@Licklibrary">Licklibrary</a><a href="https://www.youtube.com/@Pianote">Pianote</a></div>
+  </section>
+</main>
+
+<footer><div class="wrap"><strong>Music Library</strong><p>Independent collection of free resources inspired by Pickup Music courses, plus working notes on theory, songwriting and rhythm. Topics and difficulty levels are editorial estimates.</p></div></footer>
+</body>
+</html>

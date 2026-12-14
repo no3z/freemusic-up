@@ -107,9 +107,14 @@ const KIT = {
   snare: (t, v) => { noiseHit(t, 0.5 * v, 0.18, 'highpass', 1200); tone(t, 0.3 * v, 0.1, 'triangle', 190); },
   hat: (t, v) => noiseHit(t, 0.22 * v, 0.05, 'highpass', 7000),
   open: (t, v) => noiseHit(t, 0.2 * v, 0.3, 'highpass', 6500),
-  clap: (t, v) => { for (const d of [0, 0.011, 0.022]) noiseHit(t + d, 0.35 * v, d === 0.022 ? 0.16 : 0.02, 'bandpass', 1500); }
+  clap: (t, v) => { for (const d of [0, 0.011, 0.022]) noiseHit(t + d, 0.35 * v, d === 0.022 ? 0.16 : 0.02, 'bandpass', 1500); },
+  rim: (t, v) => { noiseHit(t, 0.35 * v, 0.03, 'bandpass', 2600); tone(t, 0.25 * v, 0.04, 'square', 820); },
+  bass: (t, v) => tone(t, 0.7 * v, 0.28, 'sine', 55),
+  bubble: (t, v) => { for (const f of [220, 330]) tone(t, 0.07 * v, 0.09, 'square', f); },
+  skank: (t, v) => { for (const f of [220, 261.6, 329.6, 440]) tone(t, 0.09 * v, 0.08, 'sawtooth', f); },
+  guitar: (t, v) => { for (const f of [440, 523.3, 659.3]) tone(t, 0.08 * v, 0.12, 'triangle', f); }
 };
-const VOICE = { kick: 'kick', snare: 'snare', ghost: 'snare', 'hi-hat': 'hat', open: 'open', clap: 'clap' };
+const VOICE = { kick: 'kick', snare: 'snare', ghost: 'snare', 'hi-hat': 'hat', open: 'open', clap: 'clap', rim: 'rim', bass: 'bass', bubble: 'bubble', skank: 'skank', guitar: 'guitar' };
 
 function buildSequencer(figure) {
   const rows = figure.querySelector('pre').textContent.trim().split('\n').map(line => {
@@ -153,7 +158,9 @@ function buildSequencer(figure) {
     });
   }
   figure.replaceChildren(head, grid);
-  play.addEventListener('click', () => toggle({ rows, columns, play }));
+  const bpm = Number(figure.dataset.bpm) || 100;
+  if (figure.dataset.bpm) title.append(Object.assign(document.createElement('small'), { className: 'seq-bpm', textContent: ' · ' + bpm + ' BPM' }));
+  play.addEventListener('click', () => toggle({ rows, columns, play, bpm }));
 }
 
 function stop() {
@@ -162,6 +169,7 @@ function stop() {
   playing.timeouts.forEach(clearTimeout);
   playing.columns.flat().forEach(c => c.classList.remove('now'));
   playing.play.textContent = '▶';
+  playing.onStop?.();
   playing.play.setAttribute('aria-pressed', 'false');
   playing = null;
 }
@@ -172,7 +180,7 @@ function toggle(seq) {
   if (same) return;
   const ac = ctx();
   ac.resume();
-  const sixteenth = 60 / 100 / 4;
+  const sixteenth = 60 / (seq.bpm || 100) / 4;
   const state = { ...seq, step: 0, next: ac.currentTime + 0.05, timeouts: [] };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   state.timer = setInterval(() => {
@@ -257,7 +265,8 @@ function setupChecklist(list) {
   boxes.forEach((box, i) => { box.checked = !!saved[i]; });
   const update = () => {
     const done = boxes.filter(b => b.checked).length;
-    count.textContent = done === boxes.length ? 'All constraints met!' : `${done} of ${boxes.length} constraints met`;
+    const unit = list.dataset.unit || 'constraints met';
+    count.textContent = done === boxes.length ? 'All done!' : `${done} of ${boxes.length} ${unit}`;
     try { localStorage.setItem(key, JSON.stringify(boxes.map(b => b.checked))); } catch { /* ignore */ }
   };
   list.addEventListener('change', update);
@@ -289,8 +298,136 @@ function setupToc() {
   }
 }
 
+// ---------- Acid lines: a small monophonic voice with accent and slide ----------
+const NOTE_INDEX = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function noteFreq(name) {
+  const m = /^([A-G])([#b]?)(-?\d)$/.exec(name);
+  const semi = NOTE_INDEX[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (Number(m[3]) + 1) * 12;
+  return 440 * Math.pow(2, (semi - 69) / 12);
+}
+
+function buildAcid(figure) {
+  const steps = Array.from({ length: 16 }, () => null);
+  for (const token of figure.dataset.line.trim().split(/\s+/)) {
+    const m = /^(\d+):([A-G][#b]?-?\d)(\*?)(~?)$/.exec(token);
+    if (m) steps[Number(m[1]) - 1] = { note: m[2], accent: !!m[3], slide: !!m[4] };
+  }
+  const bpm = Number(figure.dataset.bpm) || 120;
+  const head = document.createElement('div');
+  head.className = 'seq-head';
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.className = 'seq-play';
+  play.textContent = '▶';
+  play.setAttribute('aria-pressed', 'false');
+  play.setAttribute('aria-label', 'Play ' + figure.dataset.title);
+  const title = document.createElement('h4');
+  title.textContent = figure.dataset.title;
+  title.append(Object.assign(document.createElement('small'), { className: 'seq-bpm', textContent: ' · ' + figure.dataset.key + ' · ' + bpm + ' BPM' }));
+  head.append(play, title);
+  const grid = document.createElement('div');
+  grid.className = 'acid-grid';
+  grid.setAttribute('role', 'img');
+  grid.setAttribute('aria-label', figure.dataset.title + ': ' + figure.dataset.line);
+  const columns = steps.map((s, i) => {
+    const c = document.createElement('div');
+    c.className = 'ac' + (s ? ' on' : '') + (s?.accent ? ' acc' : '') + (s?.slide ? ' sl' : '') + (Math.floor(i / 4) % 2 ? ' q' : '');
+    const num = document.createElement('small');
+    num.textContent = i + 1;
+    const note = document.createElement('b');
+    note.textContent = s ? s.note.replace('b', '♭').replace('#', '♯') : '';
+    c.append(num, note);
+    grid.append(c);
+    return [c];
+  });
+  const notes = figure.querySelector('p');
+  figure.replaceChildren(head, grid);
+  if (notes) figure.append(notes);
+  play.addEventListener('click', () => toggleAcid({ steps, columns, play, bpm }));
+}
+
+function toggleAcid(seq) {
+  const same = playing?.play === seq.play;
+  stop();
+  if (same) return;
+  const ac = ctx();
+  ac.resume();
+  const osc = ac.createOscillator();
+  osc.type = 'sawtooth';
+  const filter = ac.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = 14;
+  filter.frequency.value = 300;
+  const amp = ac.createGain();
+  amp.gain.value = 0;
+  const out = ac.createGain();
+  out.gain.value = 0.22;
+  osc.connect(filter).connect(amp).connect(out).connect(ac.destination);
+  osc.start();
+  const sixteenth = 60 / seq.bpm / 4;
+  const state = { ...seq, step: 0, next: ac.currentTime + 0.05, timeouts: [], sliding: false };
+  state.onStop = () => { amp.gain.cancelScheduledValues(ac.currentTime); amp.gain.setTargetAtTime(0, ac.currentTime, 0.01); osc.stop(ac.currentTime + 0.1); };
+  state.timer = setInterval(() => {
+    while (state.next < ac.currentTime + 0.12) {
+      const i = state.step % 16;
+      const s = state.steps[i];
+      const t = state.next;
+      if (s) {
+        const f = noteFreq(s.note);
+        if (state.sliding) osc.frequency.linearRampToValueAtTime(f, t + 0.06);
+        else {
+          osc.frequency.setValueAtTime(f, t);
+          amp.gain.setValueAtTime(0, t);
+          amp.gain.linearRampToValueAtTime(s.accent ? 1 : 0.7, t + 0.004);
+        }
+        const peak = s.accent ? 2600 : 1300;
+        filter.frequency.cancelScheduledValues(t);
+        filter.frequency.setValueAtTime(peak, t);
+        filter.frequency.exponentialRampToValueAtTime(260, t + (s.accent ? 0.16 : 0.22));
+        state.sliding = s.slide;
+        if (!s.slide) amp.gain.setTargetAtTime(0, t + sixteenth * 0.7, 0.015);
+      } else if (!state.sliding) {
+        amp.gain.setTargetAtTime(0, t, 0.01);
+      }
+      const delay = Math.max(0, (t - ac.currentTime) * 1000);
+      state.timeouts.push(setTimeout(() => state.columns.forEach((col, j) => col.forEach(c => c.classList.toggle('now', j === i))), delay));
+      if (state.timeouts.length > 64) state.timeouts.splice(0, 32);
+      state.next += sixteenth;
+      state.step++;
+    }
+  }, 25);
+  seq.play.textContent = '■';
+  seq.play.setAttribute('aria-pressed', 'true');
+  playing = state;
+}
+
+// ---------- Delay time calculator ----------
+function setupDelayCalc() {
+  const input = document.getElementById('delay-bpm');
+  if (!input) return;
+  const out = document.getElementById('delay-out');
+  const draw = () => {
+    const bpm = Math.min(300, Math.max(30, Number(input.value) || 0));
+    const q = 60000 / bpm;
+    const rows = [['Quarter (1/4)', q], ['Dotted eighth (3/16)', q * 0.75], ['Eighth (1/8)', q / 2], ['Eighth triplet', q / 3], ['Sixteenth (1/16)', q / 4], ['Half note', q * 2]];
+    out.replaceChildren(...rows.map(([label, ms]) => {
+      const div = document.createElement('div');
+      const span = document.createElement('span');
+      span.textContent = label;
+      const b = document.createElement('b');
+      b.textContent = Math.round(ms) + ' ms';
+      div.append(span, b);
+      return div;
+    }));
+  };
+  input.addEventListener('input', draw);
+  draw();
+}
+
 renderProgressions();
 document.querySelectorAll('figure.seq').forEach(buildSequencer);
+document.querySelectorAll('figure.acid').forEach(buildAcid);
+setupDelayCalc();
 document.querySelectorAll('[data-tabs]').forEach(setupTabs);
 setupDominantFinder();
 document.querySelectorAll('.checklist').forEach(setupChecklist);
