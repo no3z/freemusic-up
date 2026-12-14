@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102320">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Melodies | Music Library</title>
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="melody.css">
+<script defer src="melody-picks.js"></script>
+<script defer src="melody-pop.js"></script>
+<script defer src="melody-folk.js"></script>
+<script defer src="melody.js"></script>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="index.html"><span class="mark">♫</span> Music Library</a><nav class="nav-links" aria-label="Sections"><a href="courses.html">Courses</a><a href="theory.html">Theory</a><a href="guitar.html">Guitar</a><a href="melodies.html" aria-current="page">Melodies</a><a href="songwriting.html">Songwriting</a><a href="reggae.html">Reggae &amp; Dub</a></nav></div></header>
+<section class="hero">
+  <div class="wrap">
+    <div><h1>Melodies</h1><p>Play a guitar hook by ear or by tab. Then write your own.</p></div>
+    <svg viewBox="0 0 480 150" fill="none" aria-hidden="true">
+      <defs><path id="string" d="M0 33C140 33 130 134 254 62S390 5 485 45"/>
+      <linearGradient id="fade"><stop stop-color="#b5ec9a" stop-opacity="0"/><stop offset=".36" stop-color="#b5ec9a" stop-opacity=".7"/><stop offset=".75" stop-color="#b5ec9a" stop-opacity=".7"/><stop offset="1" stop-color="#b5ec9a" stop-opacity="0"/></linearGradient></defs>
+      <g stroke="url(#fade)" stroke-width="1.6"><use href="#string"/><use href="#string" y="12"/><use href="#string" y="24"/><use href="#string" y="36"/><use href="#string" y="48"/><use href="#string" y="60"/></g>
+      <g fill="#c9ee9a" stroke="#17352d" stroke-width="3"><circle cx="102" cy="93" r="8"/><circle cx="149" cy="85" r="8"/><circle cx="198" cy="142" r="8"/><circle cx="254" cy="86" r="9"/><circle cx="299" cy="37" r="10"/><circle cx="351" cy="65" r="8"/><circle cx="397" cy="26" r="8"/></g>
+    </svg>
+    <nav id="sections" aria-label="Melody workshop">
+      <a href="#play" aria-current="page">Songbook</a><a href="#write">Write a melody</a><a href="#lab">Motif lab</a>
+    </nav>
+  </div>
+</section>
+<main class="wrap">
+<noscript>Enable JavaScript to search and play the guitar tabs.</noscript>
+<section id="play" class="workspace">
+  <aside class="paper" id="catalog">
+    <button id="browse" aria-expanded="false" aria-controls="library">Browse melodies <span>⌄</span></button>
+    <div id="library">
+      <div class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input type="search" id="query" placeholder="Search title or artist" aria-label="Search title or artist"></div>
+      <div class="selectors">
+        <select id="collection" aria-label="Collection"><option value="">All collections</option><option>Guided picks</option><option>Hit archive</option><option>Folk archive</option></select>
+        <button id="saved" aria-pressed="false">☆ Saved</button>
+        <select id="style" aria-label="Style"><option value="">All styles</option></select>
+        <select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Stretch</option></select>
+      </div>
+      <div class="between"><strong id="total" aria-live="polite"></strong><button id="reset">Clear filters</button></div>
+      <div id="results" aria-label="Matching melodies"></div>
+      <div class="between" id="pages"><button id="prev" aria-label="Previous results">←</button><span></span><button id="next" aria-label="Next results">→</button></div>
+    </div>
+  </aside>
+  <article class="paper sheet">
+    <div class="between"><div id="tags"></div><button id="save" aria-pressed="false">☆ Save</button></div>
+    <div class="between"><div><h2 id="song" tabindex="-1"></h2><p id="artist"></p></div>
+      <div class="skip"><button id="back" aria-label="Previous melody" title="Previous melody">‹</button><button id="forward" aria-label="Next melody" title="Next melody">›</button></div>
+    </div>
+    <div id="song-player"></div>
+    <details class="guide"><summary>How to read this tab</summary>
+      <p>The six lines are guitar strings. The thinnest string (high e) is at the top. Read from left to right. A number tells you which fret to press. Play <b>0</b> without pressing a fret.</p>
+      <p>Pick once for each number. Let the sound ring through a dot and mute it on a dash. The count above each string group shows where to tap your foot. Tap a fret number to hear just that note.</p>
+      <p>The player uses standard E A D G B E tuning. The note names show sounding pitches. Start at 60 BPM, loop a bar and add 5 BPM after three clean takes.</p>
+    </details>
+    <div class="tip"><h3 id="idea"></h3><p id="listen"></p><p><strong>Try it</strong> <span id="try"></span></p><a id="reference">Explore the source ↗</a></div>
+    <div class="actions"><button id="random">Shuffle results</button><a href="#lab" id="remix">Vary this phrase →</a></div>
+    <p id="origin"></p>
+  </article>
+</section>
+<section id="write" hidden>
+  <div class="section-title"><p class="eyebrow">WRITING WORKSHOP</p><h2>From three notes to a chorus</h2>
+    <p>Take a guitar and sing each phrase before playing it. Follow the six steps in order, or choose one problem to solve.</p></div>
+  <div id="lessons"></div>
+  <article class="paper finish"><h3>Your eight-bar challenge</h3>
+    <p>Record a drum loop and play one chord per bar. Try <b>Am · F · C · G</b> twice. Record bars 1–2 as a question. Repeat the rhythm in bars 3–4 but land on G. Save the highest pitch for bars 5–6. Bring back the question in bar 7 and hold a G or B over the final chord. Try ending on A instead and listen to how it leads into the loop.</p>
+    <p>Put the guitar down for a minute, then sing the part you remember. Keep that bit. If everything else feels busy, remove every second attack and record another take.</p>
+    <a class="primary" href="#lab">Build your first phrase →</a>
+  </article>
+</section>
+<section id="lab" hidden>
+  <div class="section-title"><p class="eyebrow">MOTIF LAB</p><h2>One idea, two endings</h2>
+    <p>Edit the first bar, then listen to how the second bar answers it. Choose a pitch, a hold or a rest for each step.</p></div>
+  <article class="paper sheet">
+    <div class="between"><h3 id="seed">Your motif</h3><button id="restore">Reset motif</button></div>
+    <div id="editor"></div>
+    <div id="transforms" aria-label="Choose a variation"></div>
+    <p id="explain"></p>
+    <div id="lab-player"></div>
+    <div class="actions"><a href="#write">← Writing workshop</a><a href="#play">Back to songbook →</a></div>
+  </article>
+</section>
+</main>
+<footer><div class="wrap"><strong>Music Library · Melodies</strong>
+  <p>Short guitar studies in standard tuning. Tempos, registers and rhythms are adapted for practice. Archive entries are automatic reductions and may differ from the recording.</p>
+  <p>Hit archive from <a href="https://picaxe.com/rtttl-ringtones-for-tune-command/">PICAXE Mixed Tunes 3</a>. Folk archive adapted from the <a href="https://doi.org/10.5281/zenodo.14692025">British Folk Database</a> by Adam Deedman and Mathieu Barthet, under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Four complete bars, simplified and moved into guitar range.</p>
+</div></footer>
+</body></html>

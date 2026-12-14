@@ -59,18 +59,18 @@ function keySelect(select, value = 'A') {
 
 // ---------- Fretboard with every note ----------
 function drawFretboard(box, { naturalsOnly, highlight }) {
-  const frets = 12, w = 860, h = 190, left = 34, top = 18, sg = 30;
+  const frets = 12, w = 860, h = 204, left = 34, top = 18, sg = 30;
   const fw = (w - left - 10) / (frets + 1);
   const root = svg('svg', { viewBox: `0 0 ${w} ${h}`, class: 'fretboard', role: 'img', 'aria-label': 'Guitar fretboard with note names, frets 0 to 12' });
   root.append(svg('rect', { x: left + fw, y: top, width: fw * frets, height: sg * 5, class: 'fb-wood' }));
   for (let f = 1; f <= frets; f++) {
     root.append(svg('line', { x1: left + fw * (f + 1), y1: top, x2: left + fw * (f + 1), y2: top + sg * 5, class: f === 0 ? 'fb-nut' : 'fb-fret' }));
-    root.append(svg('text', { x: left + fw * (f + 0.5), y: h - 8, class: 'fb-num' }, f));
+    root.append(svg('text', { x: left + fw * (f + 0.5), y: h - 5, class: 'fb-num' }, f));
   }
   root.append(svg('line', { x1: left + fw, y1: top, x2: left + fw, y2: top + sg * 5, class: 'fb-nut' }));
   for (const f of [3, 5, 7, 9]) root.append(svg('circle', { cx: left + fw * (f + 0.5), cy: top + sg * 2.5, r: 5, class: 'fb-dot' }));
   for (const y of [1.5, 3.5]) root.append(svg('circle', { cx: left + fw * 12.5, cy: top + sg * y, r: 5, class: 'fb-dot' }));
-  root.append(svg('text', { x: left + fw * 0.5, y: h - 8, class: 'fb-num' }, 'open'));
+  root.append(svg('text', { x: left + fw * 0.5, y: h - 5, class: 'fb-num' }, 'open'));
   ['e', 'B', 'G', 'D', 'A', 'E'].forEach((name, s) => {
     const y = top + sg * s;
     root.append(svg('line', { x1: left + fw * 0.5, y1: y, x2: w - 10, y2: y, class: 'fb-string', 'stroke-width': 1 + s * 0.35 }));
