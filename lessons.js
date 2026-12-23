@@ -1,4 +1,5 @@
-// The learning path: 24 short lessons for someone who already plays a little.
+// Two learning paths for someone who already plays a little: 24 lessons for guitar, 8 for bass (inst: 'bass').
+// A step can bring its own tab (see tab.js); then grid is the number of steps in a beat.
 // steps: three stages of one exercise; each configures the player.
 // see: what to draw. videos: URLs that also appear in data.js.
 (root => {
@@ -10,7 +11,9 @@ const UNITS = [
   { id: 'harmony', name: 'Why chords work', color: 'teal', goal: 'Hear where a progression is going, and choose where yours goes.' },
   { id: 'lead', name: 'Say something', color: 'pink', goal: 'Play short solos that sound like phrases.' },
   { id: 'groove', name: 'Groove', color: 'coral', goal: 'Lock in with bass and drums: reggae, funk and heavy riffs.' },
-  { id: 'write', name: 'Finish songs', color: 'violet', goal: 'Take an idea all the way to verse, chorus and bridge.' }
+  { id: 'write', name: 'Finish songs', color: 'violet', goal: 'Take an idea all the way to verse, chorus and bridge.' },
+  { id: 'hold', inst: 'bass', name: 'Hold it down', color: 'blue', goal: 'Be the person the whole band leans on.' },
+  { id: 'move', inst: 'bass', name: 'Make it move', color: 'coral', goal: 'Lead from one chord to the next, and find your own feel.' }
 ];
 const LESSONS = [
   // ---------- Steady hands ----------
@@ -287,7 +290,98 @@ const LESSONS = [
       { do: 'Record one full take on your phone, name it and date it. That is version 1.', style: 'click', bars: '', bpm: 88 }
     ], target: null,
     check: { q: 'The last chorus feels no bigger than the first. What helps most?', options: ['Make everything louder', 'Make what comes before it smaller', 'Add a guitar solo'], answer: 1, why: 'Size is a comparison. A thinner bridge makes the same chorus feel huge.' },
-    use: 'Write three things to fix in version 2. Only three.', videos: [yt('cNBn5miA8EA')], link: ['songwriting.html#structure', 'See the energy map of a song'] }
+    use: 'Write three things to fix in version 2. Only three.', videos: [yt('cNBn5miA8EA')], link: ['songwriting.html#structure', 'See the energy map of a song'] },
+
+  // ---------- bass: hold it down ----------
+  { id: 'b-pulse', inst: 'bass', unit: 'hold', title: 'Be the clock', min: 8,
+    why: 'Nobody notices a steady bass. Everybody notices when it wobbles.',
+    idea: 'Index and middle finger <b>take turns, always</b>, and each one comes to rest on the next string. A note lasts until the following one starts: no gaps, no overlaps. Pluck lightly and let the amp do the work.',
+    see: { neck: { bass: true, notes: [[0, 5, 'A'], [0, 1, 'F'], [1, 3, 'C'], [0, 3, 'G']], tonic: 'A', from: 0, to: 6 } },
+    steps: [
+      { do: 'Open E string, two notes per click. Listen only to the volume: both fingers have to sound the same.', style: 'click', bars: '', bpm: 66, grid: 2, tab: '4/0:1 4/0:1 4/0:1 4/0:1 4/0:1 4/0:1 4/0:1 4/0:1' },
+      { do: 'The same on A, now with drums. Land exactly on the kick on beat 1.', style: 'pop', bars: 'Am Am', bpm: 72, grid: 2, tab: '4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 | 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1' },
+      { do: 'Four chords, one root each. Move early enough for the last note of the bar to keep its full length.', style: 'pop', bars: 'Am F C G', bpm: 80, grid: 2, tab: '4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 4/5:1 | 4/1:1 4/1:1 4/1:1 4/1:1 4/1:1 4/1:1 4/1:1 4/1:1 | 3/3:1 3/3:1 3/3:1 3/3:1 3/3:1 3/3:1 3/3:1 3/3:1 | 4/3:1 4/3:1 4/3:1 4/3:1 4/3:1 4/3:1 4/3:1 4/3:1' }
+    ], target: 120,
+    check: { q: 'Every second note sounds weaker. What is happening?', options: ['One finger plucks softer than the other', 'The string is old', 'The tempo is too slow'], answer: 0, why: 'Usually it is the middle finger. Play a minute with that finger alone, then go back to both.' },
+    use: 'Play eighth-note roots through a whole song you like. Do not add anything.', videos: [yt('CR8yQCZX2HQ'), yt('yBU3tDJUc4Q')] },
+  { id: 'b-fifth', inst: 'bass', unit: 'hold', title: 'One shape, every chord', min: 8,
+    why: 'Three notes in a fixed shape will get you through most songs.',
+    idea: 'From any root on strings 4 or 3: the <b>fifth</b> is on the next string, two frets up. The <b>octave</b> is two strings over, also two frets up. None of them is the third, so the shape works for major and for minor chords.',
+    see: { neck: { bass: true, notes: [[0, 5, '1'], [1, 7, '5'], [2, 7, '8']], tonic: 'A', from: 4, to: 9 } },
+    steps: [
+      { do: 'Root, fifth, octave, fifth. Say the numbers out loud while you play.', style: 'click', bars: '', bpm: 60, grid: 2, tab: '4/5:2 3/7:2 2/7:2 3/7:2' },
+      { do: 'Same shape on two roots. The hand jumps as one block, fingers already in place.', style: 'pop', bars: 'A D', bpm: 72, grid: 2, tab: '4/5:3 4/5:1 3/7:2 4/5:2 | 3/5:3 3/5:1 2/7:2 3/5:2' },
+      { do: 'Now four chords. For E, start on string 3, fret 7.', style: 'pop', bars: 'A D E A', bpm: 80, grid: 2, tab: '4/5:3 4/5:1 3/7:2 4/5:2 | 3/5:3 3/5:1 2/7:2 3/5:2 | 3/7:3 3/7:1 2/9:2 3/7:2 | 4/5:3 4/5:1 3/7:2 2/7:2' }
+    ], target: 116,
+    check: { q: 'The chord is G, and your root is on string 4, fret 3. Where is the fifth?', options: ['String 3, fret 3', 'String 3, fret 5', 'String 4, fret 5'], answer: 1, why: 'Next string, two frets up: string 3, fret 5 is D, the fifth of G.' },
+    use: 'Write down the roots of a song and play it using only this shape.', videos: [yt('lAMRqLNo6yk'), yt('RJswE_h9zZI')] },
+  { id: 'b-kick', inst: 'bass', unit: 'hold', title: 'Marry the kick drum', min: 8,
+    why: 'When bass and kick hit together, they sound like one huge instrument.',
+    idea: 'Listen to the drums before you play. Find <b>where the kick falls</b> and put your notes there. Then choose <b>where each note ends</b>: stopping just before the snare makes the snare sound bigger.',
+    see: { pattern: 'X.......X.X.....', patternLabel: 'Where the kick falls in this groove' },
+    steps: [
+      { do: 'Drums only, one note on beat 1 and one on beat 3. Stop each one before the snare.', style: 'pop', bars: 'Am', bpm: 66, parts: { chords: false }, grid: 4, tab: '4/5:3 -:5 4/5:3 -:5' },
+      { do: 'Add the extra kick, right after beat 3.', style: 'pop', bars: 'Am', bpm: 72, parts: { chords: false }, grid: 4, tab: '4/5:3 -:5 4/5:2 4/5:2 -:4' },
+      { do: 'With the band, over two chords. The first note is longer now. Can you still hear every snare?', style: 'pop', bars: 'Am F', bpm: 80, grid: 4, tab: '4/5:6 -:2 4/5:2 4/5:4 -:2 | 4/1:6 -:2 4/1:2 4/1:4 -:2' }
+    ], target: 108,
+    check: { q: 'You play the right notes but the groove feels muddy. What do you try first?', options: ['More notes', 'Shorter notes', 'More volume'], answer: 1, why: 'Silence is what separates one kick from the next. End the notes on purpose.' },
+    use: 'Put on a favourite song and tap only the kick. Then play just those hits.', videos: [yt('_Fl7mKUyxvQ'), yt('NXQ3lMHzykk')] },
+  { id: 'b-octave', inst: 'bass', unit: 'hold', title: 'Octaves that dance', min: 8,
+    why: 'The same note, low and high, gives you a riff without any new harmony.',
+    idea: 'Keep your hand locked in the octave shape: <b>two strings over, two frets up</b>. The low note is the foot, the high one is the hand clap. Make the high note short and the whole thing starts to bounce.',
+    see: { neck: { bass: true, notes: [[0, 5, 'A'], [2, 7, 'A'], [0, 3, 'G'], [2, 5, 'G']], tonic: 'A', from: 2, to: 8 } },
+    steps: [
+      { do: 'Low, high, low, high. Index finger on the low string, middle finger on the high one.', style: 'click', bars: '', bpm: 66, grid: 2, tab: "4/5:1 2/7':1 4/5:1 2/7':1 4/5:1 2/7':1 4/5:1 2/7':1" },
+      { do: 'Slowly, over two chords. The fretting hand never changes shape.', style: 'four', bars: 'Am G', bpm: 84, grid: 2, tab: "4/5:1 2/7':1 4/5:1 2/7':1 4/5:1 2/7':1 4/5:1 2/7':1 | 4/3:1 2/5':1 4/3:1 2/5':1 4/3:1 2/5':1 4/3:1 2/5':1" },
+      { do: 'The full round. For C, move the shape to strings 3 and 1.', style: 'four', bars: 'Am F C G', bpm: 100, grid: 2, tab: "4/5:1 2/7':1 4/5:1 2/7':1 4/5:1 2/7':1 4/5:1 2/7':1 | 4/1:1 2/3':1 4/1:1 2/3':1 4/1:1 2/3':1 4/1:1 2/3':1 | 3/3:1 1/5':1 3/3:1 1/5':1 3/3:1 1/5':1 3/3:1 1/5':1 | 4/3:1 2/5':1 4/3:1 2/5':1 4/3:1 2/5':1 4/3:1 2/5':1" }
+    ], target: 120,
+    check: { q: 'An extra string rings between the two notes. How do you stop it?', options: ['Lay the fretting fingers flat across the strings', 'Pluck harder', 'Press harder'], answer: 0, why: 'The index finger that holds the low note can also touch the string in the middle.' },
+    use: 'Take a line made of roots and jump to the octave once every two bars. Only once.', videos: [yt('lAMRqLNo6yk'), yt('M2itc8Beqc4')], link: ['tricks.html#disco-octaves', 'Take it to sixteenths'] },
+  // ---------- bass: make it move ----------
+  { id: 'b-lead', inst: 'bass', unit: 'move', title: 'The note before the change', min: 9,
+    why: 'A chord change feels inevitable when the bass announces it.',
+    idea: 'Look at the next root and play the fret <b>just below or just above it</b> on beat 4. That note does not belong to the chord, and that is why it works: it has to move. Beat 1 then lands like a door closing.',
+    see: { neck: { bass: true, notes: [[0, 5, 'A'], [1, 4, 'C♯'], [1, 5, 'D'], [0, 4, 'G♯']], tonic: 'A', from: 3, to: 7 } },
+    steps: [
+      { do: 'Only the approach and the target: C♯ to D, then G♯ to A. Hear how each pair closes.', style: 'click', bars: '', bpm: 60, grid: 2, tab: '3/4:2 3/5:2 4/4:2 4/5:2' },
+      { do: 'Hold the root and step in on beat 4.', style: 'half', bars: 'A D', bpm: 72, grid: 2, tab: '4/5:6 3/4:2 | 3/5:6 4/4:2' },
+      { do: 'Four chords. Three approaches come from below; F is reached from above.', style: 'pop', bars: 'Am F C G', bpm: 80, grid: 2, tab: '4/5:6 4/2:2 | 4/1:6 3/2:2 | 3/3:6 4/2:2 | 4/3:6 4/4:2' }
+    ], target: 112,
+    check: { q: 'The next chord is C (string 3, fret 3). Which note leads there from below?', options: ['B, fret 2', 'A, open string', 'D, fret 5'], answer: 0, why: 'B is one fret below C. The closer the note, the stronger the pull.' },
+    use: 'Add one approach note to a song you already play, just before the chorus.', videos: [yt('WlITtBMC8lc'), yt('M2itc8Beqc4')], link: ['tricks.html#chromatic-door', 'Use it as a trick in any key'] },
+  { id: 'b-walk', inst: 'bass', unit: 'move', title: 'Walk a blues', min: 10,
+    why: 'Walking is what you already know, one note per beat: a root, chord notes and an approach.',
+    idea: 'Beat 1 is the <b>root</b>. Beats 2 and 3 are <b>chord notes</b>. Beat 4 <b>approaches the next root</b>. Play long notes that touch each other, and let the drummer do the swinging.',
+    see: { neck: { bass: true, notes: [[0, 5, '1'], [1, 4, '3'], [1, 7, '5'], [2, 4, '6']], tonic: 'A', from: 3, to: 8 } },
+    steps: [
+      { do: 'The A7 chord, up and back: root, third, fifth, third. Say the numbers.', style: 'click', bars: '', bpm: 66, grid: 2, tab: '4/5:2 3/4:2 3/7:2 3/4:2' },
+      { do: 'Two chords. The last note of each bar is the step into the next one.', style: 'swing', bars: 'A7 D7', bpm: 84, grid: 2, tab: '4/5:2 3/4:2 3/7:2 3/4:2 | 3/5:2 2/4:2 4/5:2 4/4:2' },
+      { do: 'Add E7 and you have every chord of a blues in A.', style: 'swing', bars: 'A7 D7 A7 E7', bpm: 96, grid: 2, tab: '4/5:2 3/4:2 3/7:2 3/4:2 | 3/5:2 2/4:2 4/5:2 4/4:2 | 4/5:2 3/4:2 2/4:2 3/6:2 | 3/7:2 2/6:2 3/7:2 4/4:2' }
+    ], target: 132,
+    check: { q: 'Which beat should make the next chord feel close?', options: ['Beat 1', 'Beat 2', 'Beat 4'], answer: 2, why: 'Beat 4 is the last step before the door. Beat 1 tells everyone which room you are in.' },
+    use: 'Open the Jam room, choose the 12-bar blues and walk through it with these three shapes.', videos: [yt('ruTfC5v9Z2Y'), yt('tRGXto8AwCw'), yt('KZqqMQvOMIc')], link: ['jam.html#inst=bass&chords=A7 A7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7', 'Walk the 12-bar blues'] },
+  { id: 'b-dub', inst: 'bass', unit: 'move', title: 'Leave the first beat alone', min: 9,
+    why: 'In reggae the bass is the melody, and its best note is often a silence.',
+    idea: 'Do <b>not play on beat 1</b>. Everybody expects it, so the gap pulls the listener in. Use a round sound: treble down, plucking over the end of the neck. Repeat the line until it feels like walking.',
+    see: { pattern: '....X.X.X.X.....', patternLabel: 'The line leaves beats 1 and 4 empty' },
+    steps: [
+      { do: 'Nod on beat 1 and play on 2, 3 and 4. The nod keeps the silent beat in place.', style: 'click', bars: '', bpm: 66, grid: 4, tab: '-:4 4/5:4 3/5:4 3/7:4' },
+      { do: 'With the one drop. The same little phrase on A and on D, one string higher.', style: 'onedrop', bars: 'Am Dm', bpm: 68, grid: 4, tab: '-:4 4/5:2 4/8:2 3/5:4 -:4 | -:4 3/5:2 2/3:2 2/5:4 -:4' },
+      { do: 'The full line. Bar 2 answers and does land on the first beat.', style: 'onedrop', bars: 'Am Dm', bpm: 74, grid: 4, tab: '-:4 4/5:2 4/8:2 3/5:2 3/7:2 -:4 | 3/5:6 -:2 2/5:2 2/3:2 3/5:2 -:2' }
+    ], target: null,
+    check: { q: 'After eight rounds you feel like adding notes. What do you do?', options: ['Add a fill in every bar', 'Keep the line exactly as it is', 'Speed up'], answer: 1, why: 'Repetition is the style. The changes come from the mix, not from the bass.' },
+    use: 'Play one two-bar line for four minutes without changing anything. Then record it.', videos: [], link: ['reggae.html#atlas', 'Twelve riddims to try it on'] },
+  { id: 'b-slap', inst: 'bass', unit: 'move', title: 'Slap without the pain', min: 9,
+    why: 'Slap is a bounce, not a punch. Ten relaxed minutes beat an hour of force.',
+    idea: 'Turn the <b>forearm</b> as if you were opening a door, and let the side of the thumb <b>bounce</b> off the string by the last fret. For the pop, hook the index finger under the thin string and let it snap back. The thumb is the kick; the pop is the snare.',
+    see: { neck: { bass: true, notes: [[0, 5, 'T'], [2, 7, 'P'], [0, 8, 'T'], [1, 5, 'T']], tonic: 'A', from: 4, to: 9 } },
+    steps: [
+      { do: 'Slap the open E once per click. Do not move on until it rings every time.', style: 'click', bars: '', bpm: 60, grid: 2, tab: '4/0T:2 4/0T:2 4/0T:2 4/0T:2' },
+      { do: 'Thumb on 1 and 3, pop on 2 and 4, exactly with the snare.', style: 'funk', bars: 'Am7', bpm: 66, parts: { chords: false }, grid: 4, tab: '4/5T:4 2/7P:4 4/5T:4 2/7P:4' },
+      { do: 'Add dead notes: touch the string without pressing it and slap it.', style: 'funk', bars: 'Am7', bpm: 72, grid: 4, tab: '4/5T:2 4/xT:2 2/7P:2 4/5T:2 4/8T:2 4/xT:2 2/7P:2 3/5T:2' }
+    ], target: 96,
+    check: { q: 'The slap sounds like a thud and the note does not ring. Why?', options: ['The thumb stays on the string', 'The strings are too thin', 'You are not hitting hard enough'], answer: 0, why: 'The thumb has to leave as fast as it arrives. Think of a hot pan.' },
+    use: 'Slap the main riff of a song that was never meant to be slapped.', videos: [yt('UfdG9gsAGlI'), yt('RElQPdGkFlI')], link: ['tricks.html#open-slap', 'Next: slap the open string'] }
 ];
 
 const WARMUPS = [
@@ -295,7 +389,11 @@ const WARMUPS = [
   { id: 'w-picking', title: 'Alternate picking', steps: ['Open strings only. Strict down-up.', 'Four notes per string, low to high and back.', 'Both strokes should sound equally loud.'], style: 'click', bars: '', bpm: 66, sub: 2 },
   { id: 'w-minute', title: 'One-minute changes', steps: ['Pick two chords that still trip you up.', 'Change as many times as you can in one minute, one strum each.', 'Tap the counter with your foot or elbow, or count out loud.'], counter: true },
   { id: 'w-sixteen', title: 'Loose sixteenths', steps: ['Mute all strings.', 'Constant 16ths from the wrist, very small.', 'Accent beat 1, then move the accent to 2, 3 and 4.'], style: 'click', bars: '', bpm: 60, sub: 4 },
-  { id: 'w-spread', title: 'Slow chord check', steps: ['Hold a barre chord and pick it string by string.', 'Fix the string that buzzes with the smallest movement you can.', 'Release completely between chords.'], style: 'ballad', bars: 'F Bm F Bm', bpm: 56 }
+  { id: 'w-spread', title: 'Slow chord check', steps: ['Hold a barre chord and pick it string by string.', 'Fix the string that buzzes with the smallest movement you can.', 'Release completely between chords.'], style: 'ballad', bars: 'F Bm F Bm', bpm: 56 },
+  { id: 'wb-fingers', inst: 'bass', title: 'Two fingers, one sound', steps: ['Open strings, index and middle in turns.', 'Eight notes per string, from E to G and back.', 'Both fingers equally loud. Close your eyes and check.'], style: 'click', bars: '', bpm: 66, sub: 2 },
+  { id: 'wb-frets', inst: 'bass', title: 'One finger per fret', steps: ['Frets 5-6-7-8, one note per click, on every string.', 'Leave each finger down until you need it again.', 'If it is a stretch, move up to fret 9.'], style: 'click', bars: '', bpm: 60 },
+  { id: 'wb-stop', inst: 'bass', title: 'Stop the note', steps: ['Pluck on beat 1 and stop the note exactly on beat 2.', 'Then stop it on 3, and then on 4.', 'Stop it with both hands: lift the fret finger and touch the string.'], style: 'click', bars: '', bpm: 66 },
+  { id: 'wb-roots', inst: 'bass', title: 'Roots without looking', steps: ['Play the root of each chord on beat 1.', 'Find the same root somewhere else on the neck.', 'Look at the wall, not at your hand.'], style: 'half', bars: 'Am D G C', bpm: 66, parts: { bass: false } }
 ];
 const CREATE = [
   { id: 'c-two', title: 'Two chords, one minute', text: 'Loop two chords that you never put together. Hum over them and record it.', page: 'jam' },

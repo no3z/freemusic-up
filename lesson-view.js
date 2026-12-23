@@ -34,7 +34,7 @@ function picture(see) {
       marks = scaleMarks(rootPc, steps, names, null, n.range);
       if (n.live) live = c => scaleMarks(rootPc, steps, names, c, n.range);
     }
-    const map = neck({ from: n.from, to: n.to, marks });
+    const map = neck({ from: n.from, to: n.to, marks, tuning: n.bass ? M.BASS : M.TUNING });
     out.push(map);
     if (live) { const make = live; live = c => map.update(make(c)); out.push(h('p.caption', {}, 'Press play: the notes of the current chord light up.')); }
   }
@@ -54,12 +54,13 @@ function view(lesson, { compact = false, onPlayer } = {}) {
     root.Sound.stop();
     const st = lesson.steps[i];
     const bpm = i === 2 && skill?.bpm ? skill.bpm : st.bpm;
-    let lastIndex = -1;
-    player = UI.player({ ...st, bpm, parts: st.style === 'click' ? {} : st.parts || {}, target: lesson.target && i === 2 ? lesson.target + ' BPM' : null,
-      onTempo: n => { if (i === 2) state.bpm = n; },
+    let lastIndex = -1, sheet;
+    const goal = lesson.target && i === 2 ? lesson.target + ' BPM' : null, onTempo = n => { if (i === 2) state.bpm = n; };
+    if (st.tab) { const t = root.Tab.view({ inst: lesson.inst || 'guitar', ...st, bpm }, { target: goal, onTempo }); player = t.player; sheet = t.node; }
+    else player = UI.player({ ...st, bpm, parts: st.style === 'click' ? {} : st.parts || {}, target: goal, onTempo,
       onStep: (hit, bar) => { if (pic.live && bar && hit.index !== lastIndex) { lastIndex = hit.index; pic.live(bar.chord); } } });
     if (i === 2) state.bpm = bpm;
-    holder.replaceChildren(h('p.do', {}, st.do), player);
+    holder.replaceChildren(h('p.do', {}, st.do), sheet || player);
     [...tabs.children].forEach((t, k) => t.setAttribute('aria-pressed', String(k === i)));
     onPlayer?.(player);
   };

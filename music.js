@@ -7,6 +7,7 @@ const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 const SHARPS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const TUNING = [40, 45, 50, 55, 59, 64]; // low E to high E, MIDI
+const BASS = [28, 33, 38, 43]; // four-string bass, low E to G
 const mod = n => ((n % 12) + 12) % 12;
 const pretty = s => String(s).replace(/([A-G])b/g, '$1♭').replace(/([A-G])#/g, '$1♯').replace(/7b5/, '7♭5');
 
@@ -276,5 +277,5 @@ function midi(tracks, bpm, names = []) {
   return new Uint8Array(bytes);
 }
 
-root.Music = { LETTERS, FLATS, SHARPS, TUNING, QUALITIES, MODES, OPEN, mod, pretty, pc, spell, chord, make, parseList, isMinor, tonics, minorish, keyName, scaleNotes, diatonic, fromRoman, roman, inKey, job, detectKey, voiceLead, bassNote, guitar, triad, shapeNotes, pitchOf, midi };
+root.Music = { LETTERS, FLATS, SHARPS, TUNING, BASS, QUALITIES, MODES, OPEN, mod, pretty, pc, spell, chord, make, parseList, isMinor, tonics, minorish, keyName, scaleNotes, diatonic, fromRoman, roman, inKey, job, detectKey, voiceLead, bassNote, guitar, triad, shapeNotes, pitchOf, midi };
 })(typeof window === 'undefined' ? globalThis : window);

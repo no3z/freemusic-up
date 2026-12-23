@@ -3,12 +3,15 @@
 'use strict';
 const { LESSONS, UNITS, WARMUPS, CREATE, byId } = root.Lessons;
 const Store = root.Store, { TRICKS } = root.Tricks;
+// Which path the daily board follows: 'guitar' or 'bass'.
+const path = () => Store.data.prefs.path || (Store.data.prefs.inst === 'bass' ? 'bass' : 'guitar');
+const lessons = (inst = path()) => LESSONS.filter(l => (l.inst || 'guitar') === inst);
 const color = id => UNITS.find(u => u.id === byId(id).unit).color;
 const seed = () => Math.floor(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 12) / 864e5);
 const pick = (list, offset = 0) => list[(seed() + offset) % list.length];
 const nextLesson = () => {
-  const from = Math.max(0, LESSONS.findIndex(l => l.id === (Store.data.start || LESSONS[0].id)));
-  const order = [...LESSONS.slice(from), ...LESSONS.slice(0, from)];
+  const list = lessons(), from = Math.max(0, list.findIndex(l => l.id === Store.data.start));
+  const order = [...list.slice(from), ...list.slice(0, from)];
   return order.find(l => !Store.learned(l.id)) || null;
 };
 const reviews = () => {
@@ -26,7 +29,7 @@ function trick(offset = 0) {
 }
 function plan(length) {
   const next = nextLesson(), old = reviews();
-  const warm = pick(WARMUPS), create = pick(CREATE);
+  const warm = pick(WARMUPS.filter(w => (w.inst || 'guitar') === path())), create = pick(CREATE);
   const game = pick(['ear', 'neck', 'pocket']), lick = trick();
   const GAME = { ear: ['Ear', 'Name the chord you hear'], neck: ['Neck', 'Find the notes'], pocket: ['Pocket', 'Tap in time'] };
   const block = {
@@ -56,5 +59,5 @@ function today(length = Store.data.prefs.length, fresh = false) {
   Store.save();
   return Store.data.session;
 }
-root.Session = { today, plan, trick, nextLesson, reviews, color };
+root.Session = { path, lessons, today, plan, trick, nextLesson, reviews, color };
 })(window);

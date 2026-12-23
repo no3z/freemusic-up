@@ -59,7 +59,7 @@ function content(b) {
     const w = WARMUPS.find(x => x.id === b.ref);
     const list = h('ol.todo', {}, w.steps.map(t => h('li', {}, t)));
     if (w.counter) return [list, minuteCounter(), next()];
-    current = player({ ...w, parts: w.style === 'click' ? {} : { chords: false } });
+    current = player({ ...w, parts: w.style === 'click' ? {} : w.parts || { chords: false } });
     return [list, current, next()];
   }
   if (b.type === 'trick') {

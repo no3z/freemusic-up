@@ -10,7 +10,7 @@
 (root => {
 'use strict';
 const M = root.Music;
-const TUNINGS = { guitar: M.TUNING, bass: [28, 33, 38, 43] };
+const TUNINGS = { guitar: M.TUNING, bass: M.BASS };
 const HARMONIC = { 12: 12, 7: 19, 5: 24 };
 const CURL = 0.4;
 
@@ -180,7 +180,8 @@ function draw(tab, onpick) {
 
 // ---------- a trick on the page ----------
 const TONICS = { minor: ['A', 'Bb', 'B', 'C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#'], major: ['A', 'Bb', 'B', 'C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab'] };
-function view(trick) {
+// extra: more options for the player (a lesson adds its goal and remembers the tempo).
+function view(trick, extra = {}) {
   const { h, player } = root.UI;
   const box = h('div.trick-play');
   if (!trick.tab) return { node: box, player: null };
@@ -191,7 +192,7 @@ function view(trick) {
   const out = dest => { if (!opts.drive) return null; if (fxBus !== dest) { fx = root.Sound.drive(dest); fxBus = dest; } return fx; };
   const say = h('p.turn', { role: 'status' });
   const status = mine => { const text = mine === null ? '' : mine ? 'Your turn: play it back' : opts.turns ? 'Listen' : ''; if (say.textContent !== text) say.textContent = text; say.classList.toggle('mine', !!mine); };
-  const p = player({ bars: trick.bars || '', style: trick.style, bpm: trick.bpm, label: 'Play', parts: { bass: trick.inst !== 'bass', ...trick.parts },
+  const p = player({ bars: trick.bars || '', style: trick.style, bpm: trick.bpm, label: 'Play', parts: { bass: trick.inst !== 'bass', ...trick.parts }, ...extra,
     onStep: hit => {
       if (hit.counting || hit.bar < 0) return;
       const at = hit.bar * 16 + hit.step, mine = opts.turns && Math.floor(at / loop()) % 2 === 1;

@@ -53,25 +53,26 @@ function chordFig(c, { near, triad, caption = true, play = true } = {}) {
 }
 
 // ---------- neck map ----------
-// marks(pc, string, fret) -> {cls, text} | null. Strings: 0 = low E.
-function neck({ from = 0, to = 12, marks, onpick, label = 'Guitar neck' }) {
+// marks(pc, string, fret) -> {cls, text} | null. Strings: 0 = low E. Pass tuning: Music.BASS for a bass.
+function neck({ from = 0, to = 12, marks, onpick, tuning = M.TUNING, label = tuning === M.BASS ? 'Bass neck' : 'Guitar neck' }) {
+  const last = tuning.length - 1;
   const cols = to - from + 1, fw = 58, sg = 27, left = 30, top = 14;
-  const w = left + cols * fw + 6, height = top + sg * 5 + 34;
+  const w = left + cols * fw + 6, height = top + sg * last + 34;
   const fig = s('svg', { viewBox: `0 0 ${w} ${height}`, role: onpick ? 'group' : 'img', 'aria-label': label, class: 'neck' });
   const fx = f => left + (f - from) * fw;
   const woodFrom = from === 0 ? 1 : from;
-  fig.append(s('rect', { x: fx(woodFrom), y: top - 7, width: fx(to) + fw - fx(woodFrom), height: sg * 5 + 14, rx: 4, class: 'wood' }));
+  fig.append(s('rect', { x: fx(woodFrom), y: top - 7, width: fx(to) + fw - fx(woodFrom), height: sg * last + 14, rx: 4, class: 'wood' }));
   for (let f = woodFrom; f <= to; f++) {
-    if ([3, 5, 7, 9, 15, 17].includes(f)) fig.append(s('circle', { cx: fx(f) + fw / 2, cy: top + sg * 2.5, r: 5, class: 'inlay' }));
-    if (f === 12) for (const y of [1.5, 3.5]) fig.append(s('circle', { cx: fx(f) + fw / 2, cy: top + sg * y, r: 5, class: 'inlay' }));
-    fig.append(s('line', { x1: fx(f) + fw, x2: fx(f) + fw, y1: top - 7, y2: top + sg * 5 + 7, class: 'fret' }));
+    if ([3, 5, 7, 9, 15, 17].includes(f)) fig.append(s('circle', { cx: fx(f) + fw / 2, cy: top + sg * last / 2, r: 5, class: 'inlay' }));
+    if (f === 12) for (const y of [last / 2 - 1, last / 2 + 1]) fig.append(s('circle', { cx: fx(f) + fw / 2, cy: top + sg * y, r: 5, class: 'inlay' }));
+    fig.append(s('line', { x1: fx(f) + fw, x2: fx(f) + fw, y1: top - 7, y2: top + sg * last + 7, class: 'fret' }));
     fig.append(s('text', { x: fx(f) + fw / 2, y: height - 6, class: 'fretno' }, f));
   }
-  fig.append(s('line', { x1: fx(woodFrom), x2: fx(woodFrom), y1: top - 7, y2: top + sg * 5 + 7, class: from <= 1 ? 'nut' : 'fret' }));
+  fig.append(s('line', { x1: fx(woodFrom), x2: fx(woodFrom), y1: top - 7, y2: top + sg * last + 7, class: from <= 1 ? 'nut' : 'fret' }));
   const groups = [];
-  for (let i = 5; i >= 0; i--) {
-    const y = top + sg * (5 - i);
-    fig.append(s('line', { x1: from === 0 ? fx(1) - fw * 0.5 : fx(from), x2: fx(to) + fw, y1: y, y2: y, class: 'string', 'stroke-width': 1 + (5 - i) * 0.35 }));
+  for (let i = last; i >= 0; i--) {
+    const y = top + sg * (last - i);
+    fig.append(s('line', { x1: from === 0 ? fx(1) - fw * 0.5 : fx(from), x2: fx(to) + fw, y1: y, y2: y, class: 'string', 'stroke-width': (tuning === M.BASS ? 2 : 1) + (last - i) * 0.35 }));
     fig.append(s('text', { x: 10, y: y + 4, class: 'stringname' }, ['E', 'A', 'D', 'G', 'B', 'e'][i]));
     for (let f = from; f <= to; f++) {
       const g = s('g', { class: 'note' });
@@ -80,10 +81,10 @@ function neck({ from = 0, to = 12, marks, onpick, label = 'Guitar neck' }) {
       g.append(s('circle', { cx: x, cy: y, r: 11 }), s('text', { x, y: y + 4 }));
       if (onpick) {
         g.setAttribute('role', 'button'); g.setAttribute('tabindex', '-1');
-        g.setAttribute('aria-label', `String ${6 - i}, fret ${f}`);
-        g.addEventListener('click', () => onpick({ string: i, fret: f, midi: M.TUNING[i] + f, g }));
+        g.setAttribute('aria-label', `String ${last + 1 - i}, fret ${f}`);
+        g.addEventListener('click', () => onpick({ string: i, fret: f, midi: tuning[i] + f, g }));
       }
-      g.data = { pc: M.mod(M.TUNING[i] + f), string: i, fret: f };
+      g.data = { pc: M.mod(tuning[i] + f), string: i, fret: f };
       groups.push(g); fig.append(g);
     }
   }
@@ -108,11 +109,11 @@ const scaleMarks = (rootPc, steps, names, c, range) => (p, string, fret) => {
 
 // ---------- strumming / step pattern ----------
 function pattern(steps, label = 'Strumming pattern') {
-  const names = { D: '↓', U: '↑', x: '×', S: '▪', A: '↓' };
+  const names = { D: '↓', U: '↑', x: '×', S: '▪', A: '↓', X: '●' };
   const count = ['1', 'e', '&', 'a', '2', 'e', '&', 'a', '3', 'e', '&', 'a', '4', 'e', '&', 'a'];
   const step = steps.length === 8 ? 2 : 1;
-  return h('div.pattern', { role: 'img', 'aria-label': label + ': ' + [...steps].map((c, i) => (c === '.' ? '' : count[i * step] + ' ' + { D: 'down', U: 'up', x: 'mute', S: 'stab' }[c])).filter(Boolean).join(', '), style: `--n:${steps.length}` },
-    [...steps].map((c, i) => h('div.pat-cell' + (c === '.' ? '' : '.' + { D: 'down', U: 'up', x: 'mute', S: 'stab', A: 'down' }[c]) + (i * step % 4 ? '' : '.beat'), {}, h('b', {}, names[c] || ''), h('small', {}, count[i * step]))));
+  return h('div.pattern', { role: 'img', 'aria-label': label + ': ' + [...steps].map((c, i) => (c === '.' ? '' : count[i * step] + ' ' + { D: 'down', U: 'up', x: 'mute', S: 'stab', X: 'hit' }[c])).filter(Boolean).join(', '), style: `--n:${steps.length}` },
+    [...steps].map((c, i) => h('div.pat-cell' + (c === '.' ? '' : '.' + { D: 'down', U: 'up', x: 'mute', S: 'stab', A: 'down', X: 'down' }[c]) + (i * step % 4 ? '' : '.beat'), {}, h('b', {}, names[c] || ''), h('small', {}, count[i * step]))));
 }
 
 const toBars = (text, beats = 4) => String(text).split(/\s+/).filter(Boolean).map(t => { const [name, b] = t.split(':'); return { chord: M.chord(name), beats: Number(b) || beats }; });

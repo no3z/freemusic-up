@@ -43,15 +43,15 @@ const TOOLS = [
   T('jam.html', 'Jam room', 'pentatonic groove blues funk reggae jazz', 'Backing track for any chords and the notes to play'),
   T('bridge.html', 'Bridge lab', 'songs theory chords', 'Type your chorus, get a bridge'),
   T('games.html#ear', 'Ear game', 'ear chords', 'Name the chord you hear'),
-  T('games.html#neck', 'Neck game', 'neck', 'Find the notes against the clock', 'guitar'),
+  T('games.html#neck', 'Neck game', 'neck', 'Find the notes against the clock, on guitar or bass'),
   T('games.html#pocket', 'Pocket game', 'groove', 'How steady is your timing?'),
   T('tools.html', 'Metronome', 'groove speed', 'Click on 2 and 4, silent bars, automatic speed-up'),
   T('tools.html#tuner', 'Tuner', 'tone', 'Guitar and bass, drop D, DADGAD, open G'),
   T('melodies.html#lab', 'Motif lab', 'songs', 'Write two bars and hear the answer'),
   T('melodies.html#write', 'Write a melody', 'songs', 'From three notes to a chorus in six steps')
 ];
-const UNIT = { time: ['groove'], neck: ['neck', 'chords'], harmony: ['theory', 'chords'], lead: ['pentatonic'], groove: ['groove'], write: ['songs'] };
-const LESSON = { three: ['bends', 'blues'], minor: ['songs'], ghosts: ['funk'], skank: ['reggae'], onedrop: ['reggae'], funk: ['funk'], riffs: ['rock', 'metal'], targets: ['blues'], escape: ['neck'], question: ['blues'] };
+const UNIT = { time: ['groove'], neck: ['neck', 'chords'], harmony: ['theory', 'chords'], lead: ['pentatonic'], groove: ['groove'], write: ['songs'], hold: ['groove', 'neck'], move: ['groove'] };
+const LESSON = { three: ['bends', 'blues'], minor: ['songs'], ghosts: ['funk'], skank: ['reggae'], onedrop: ['reggae'], funk: ['funk'], riffs: ['rock', 'metal'], targets: ['blues'], escape: ['neck'], question: ['blues'], 'b-octave': ['funk'], 'b-lead': ['theory'], 'b-walk': ['jazz', 'blues'], 'b-dub': ['reggae'], 'b-slap': ['slap', 'funk'] };
 const STYLE = { Rock: ['rock'], 'Soul & funk': ['soul', 'funk'], Metal: ['metal'], Jazz: ['jazz'], Blues: ['blues'], Traditional: ['country'] };
 // Topics of a course, from the words in its title and description.
 const WORDS = [
@@ -65,7 +65,7 @@ const slug = s => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
 function build({ TRICKS, LESSONS, courses, picks }) {
   return [
     ...TRICKS.map(t => ({ kind: 'trick', url: 'tricks.html#' + t.id, title: t.title, text: t.why, more: t.how.join(' '), topics: t.topics, inst: t.inst, trick: t })),
-    ...LESSONS.map(l => ({ kind: 'lesson', url: 'learn.html#' + l.id, title: l.title, text: l.why, more: l.idea.replace(/<[^>]+>/g, ''), topics: [...UNIT[l.unit], ...(LESSON[l.id] || [])], inst: 'guitar' })),
+    ...LESSONS.map(l => ({ kind: 'lesson', url: 'learn.html#' + l.id, title: l.title, text: l.why, more: l.idea.replace(/<[^>]+>/g, ''), topics: [...UNIT[l.unit], ...(LESSON[l.id] || [])], inst: l.inst || 'guitar' })),
     ...TOOLS, ...CHAPTERS,
     ...courses.map(c => { const words = (c.title + ' ' + c.description).toLowerCase(); return { kind: 'course', url: 'courses.html#course=' + courseId(c), title: c.title, text: c.description, more: c.links.map(l => l.title).join(' ') + ' ' + c.level, level: c.level, count: c.links.length, topics: WORDS.filter(([, re]) => re.test(words)).map(([k]) => k), inst: c.instrument.toLowerCase() }; }),
     ...picks.map(p => ({ kind: 'song', url: 'melodies.html#play/' + slug(p[0] + p[1]), title: p[0], text: p[1] + ' · ' + p[2], more: p[5], topics: STYLE[p[2]] || [], inst: null }))

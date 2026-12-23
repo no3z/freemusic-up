@@ -53,10 +53,12 @@ function ear(box) {
 }
 
 const NECK = [{ name: 'Strings 5 and 6', strings: [0, 1] }, { name: 'Strings 3 and 4', strings: [2, 3] }, { name: 'Whole neck', strings: [0, 1, 2, 3, 4, 5] }, { name: 'With ♯ and ♭', strings: [0, 1, 2, 3, 4, 5], all: true }];
-function neckGame(box) {
-  let level = Store.data.games.neck?.level || 0, hits = 0, timer, endAt, target;
+const BASS_NECK = [{ name: 'Strings 3 and 4', strings: [0, 1] }, { name: 'Strings 1 and 2', strings: [2, 3] }, { name: 'Whole neck', strings: [0, 1, 2, 3] }, { name: 'With ♯ and ♭', strings: [0, 1, 2, 3], all: true }];
+function neckGame(box, inst = Store.data.prefs.inst === 'bass' ? 'bass' : 'guitar') {
+  const isBass = inst === 'bass', LEVELS = isBass ? BASS_NECK : NECK, game = isBass ? 'neckbass' : 'neck', count = isBass ? 4 : 6;
+  let level = Store.data.games[game]?.level || 0, hits = 0, timer, endAt, target;
   const prompt = h('p.prompt', { role: 'status' }), info = h('p.say'), time = h('span.clock', {}, '60');
-  const map = neckMap({ from: 0, to: 12, label: 'Tap the note on the neck', onpick: ({ string, midi, g }) => {
+  const map = neckMap({ from: 0, to: 12, tuning: isBass ? M.BASS : M.TUNING, label: 'Tap the note on the neck', onpick: ({ string, midi, g }) => {
     if (!timer) return;
     const good = string === target.string && M.mod(midi) === target.pc;
     S.cue(good);
@@ -65,9 +67,9 @@ function neckGame(box) {
     if (good) { hits++; next(); }
   } });
   const next = () => {
-    const L = NECK[level], old = target;
+    const L = LEVELS[level], old = target;
     do { const pc = any(L.all ? [...Array(12).keys()] : [0, 2, 4, 5, 7, 9, 11]); target = { pc, string: any(L.strings), sharp: Math.random() < 0.5 }; } while (old && old.pc === target.pc);
-    prompt.replaceChildren('Find ', h('b', {}, M.pretty((target.sharp ? M.SHARPS : M.FLATS)[target.pc])), ` on string ${6 - target.string}`, h('small', {}, [' (low E)', ' (A)', ' (D)', ' (G)', ' (B)', ' (high e)'][target.string]));
+    prompt.replaceChildren('Find ', h('b', {}, M.pretty((target.sharp ? M.SHARPS : M.FLATS)[target.pc])), ` on string ${count - target.string}`, h('small', {}, [isBass ? ' (E)' : ' (low E)', ' (A)', ' (D)', ' (G)', ' (B)', ' (high e)'][target.string]));
     info.textContent = `${hits} found`;
   };
   const go = h('button.primary', { type: 'button', onclick: () => {
@@ -76,16 +78,18 @@ function neckGame(box) {
   } }, 'Start: 60 seconds');
   const finish = () => {
     clearInterval(timer); timer = null; S.chime();
-    const up = hits >= 20 && level < NECK.length - 1, record = Store.score('neck', hits, { level: up ? level + 1 : level });
+    const up = hits >= 20 && level < LEVELS.length - 1, record = Store.score(game, hits, { level: up ? level + 1 : level });
     prompt.replaceChildren(h('b', {}, hits), ' notes in a minute');
-    info.textContent = (record ? 'New best! ' : best('neck') + '. ') + (up ? `Level up: ${NECK[level + 1].name}.` : hits < 20 ? 'Twenty opens the next level.' : '');
+    info.textContent = (record ? 'New best! ' : best(game) + '. ') + (up ? `Level up: ${LEVELS[level + 1].name}.` : hits < 20 ? 'Twenty opens the next level.' : '');
     if (up) { level++; drawLevels(); }
     go.textContent = 'Play again'; go.hidden = false; time.textContent = '60';
   };
-  const lv = h('div'); const drawLevels = () => lv.replaceChildren(levels(NECK.map(l => l.name), level, i => { if (timer) return; level = i; drawLevels(); }));
+  const lv = h('div'); const drawLevels = () => lv.replaceChildren(levels(LEVELS.map(l => l.name), level, i => { if (timer) return; level = i; drawLevels(); }));
   drawLevels();
-  prompt.textContent = 'Tap the note you are asked for.'; info.textContent = best('neck');
-  box.replaceChildren(lv, h('div.neck-head', {}, prompt, time), map, h('div.neck-foot', {}, info, go));
+  prompt.textContent = 'Tap the note you are asked for.'; info.textContent = best(game);
+  const who = levels(['Guitar', 'Bass'], isBass ? 1 : 0, i => { if (!timer) neckGame(box, i ? 'bass' : 'guitar'); });
+  who.setAttribute('aria-label', 'Instrument');
+  box.replaceChildren(who, lv, h('div.neck-head', {}, prompt, time), map, h('div.neck-foot', {}, info, go));
 }
 
 function pocket(box) {

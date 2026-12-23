@@ -39,7 +39,8 @@ input[type="range"] { accent-color: var(--coral); }
 /* ---------- today ---------- */
 .today-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 30px; margin-bottom: 24px; }
 #welcome { margin-bottom: 26px; }
-.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.path { margin-top: 18px; }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 4px; }
 .levels button { text-align: left; border: 2px solid var(--edge); border-radius: 14px; background: var(--panel); padding: 14px 16px; }
 .levels button:hover { border-color: var(--fg); }
 .levels b, .levels small { display: block; } .levels small { color: var(--soft); }

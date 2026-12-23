@@ -11,11 +11,13 @@ const PRESETS = [
   ['Steppers dub', 'Dm Dm Bb C', 'steppers', 124], ['Dreamy', 'Cmaj7 Am9 Fmaj7 G', 'ballad', 72], ['Soul turnaround', 'Dm7 G7 Cmaj7 A7', 'half', 78], ['Jazz ii–V–I', 'Dm7 G7 Cmaj7 Cmaj7', 'swing', 112]
 ];
 const KEY = 'music-library-jam';
-let state = { bars: 'Am F C G', style: 'pop', bpm: 84, show: 'pent', zone: 'all' };
+let state = { bars: 'Am F C G', style: 'pop', bpm: 84, show: 'pent', zone: 'all', inst: Store.data.prefs.inst === 'bass' ? 'bass' : 'guitar' };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch { /* first visit */ }
 const q = new URLSearchParams(location.hash.slice(1)); if (q.get('chords')) state.bars = q.get('chords').slice(0, 160);
+if (['guitar', 'bass'].includes(q.get('inst'))) state.inst = q.get('inst');
+if (state.inst !== 'bass') state.inst = 'guitar';
 if (!Object.hasOwn(Sound.STYLES, state.style)) state.style = 'pop';
-let list = [], key, play, map, last;
+let list = [], key, play, map, last, drawn;
 
 const ZONES = { all: [0, 12], open: [0, 4], five: [4, 8], seven: [7, 11] };
 function marks(c) {
@@ -43,24 +45,31 @@ function draw() {
   key = M.detectKey(chords)[0];
   $('keysay').replaceChildren('Key: ', h('b', {}, M.keyName(key)), '. Solo with ', h('b', {}, `${pretty(key.tonic)} ${M.minorish(key.mode) ? 'minor' : 'major'} pentatonic`), '.');
   if (!play) {
-    play = player({ bars: list, style: state.style, bpm: state.bpm, styles: Object.keys(Sound.STYLES).filter(k => k !== 'click'), onTempo: n => { state.bpm = n; keep(); }, onStep: (hit, bar) => bar && follow(bar, hit) });
+    play = player({ bars: list, style: state.style, bpm: state.bpm, parts: { bass: state.inst !== 'bass' }, styles: Object.keys(Sound.STYLES).filter(k => k !== 'click'), onTempo: n => { state.bpm = n; keep(); }, onStep: (hit, bar) => bar && follow(bar, hit) });
     play.addEventListener('change', e => { if (e.target.matches('select')) { state.style = e.target.value; keep(); } });
     let began = 0;
     play.addEventListener('playing', e => { if (e.detail) began = Date.now(); else if (began) { Store.addMinutes((Date.now() - began) / 60000); began = 0; } });
     addEventListener('pagehide', () => Sound.stop());
     $('player').append(play);
-    map = neck({ from: 0, to: 12, label: 'Notes to play over the current chord' });
-    $('neck').append(map);
   } else { play.setBars(list); play.setBpm(state.bpm); play.band.style = state.style; play.querySelector('select').value = state.style; }
+  if (drawn !== state.inst) {
+    map = neck({ from: 0, to: 12, tuning: state.inst === 'bass' ? M.BASS : M.TUNING, label: 'Notes to play over the current chord' });
+    $('neck').replaceChildren(map);
+    // You are the bass player now: the band leaves the bass to you.
+    const toggle = [...play.querySelectorAll('.toggle')].find(b => b.textContent === 'Bass');
+    if (drawn && (toggle.getAttribute('aria-pressed') === 'true') === (state.inst === 'bass')) toggle.click();
+    drawn = state.inst;
+    $('shapes').parentNode.hidden = state.inst === 'bass';
+  }
   last = null; follow(list[0]);
   $('shapes').replaceChildren(...[...new Map(chords.map(c => [c.name, c])).values()].map(c => chordFig(c)));
   $('tobridge').href = 'bridge.html#' + new URLSearchParams({ loop: chords.slice(0, 8).map(c => c.name).join(' '), bpm: state.bpm, style: state.style });
-  for (const [id, k] of [['show', 'show'], ['zone', 'zone']]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', String(b.value === state[k])));
+  for (const [id, k] of [['show', 'show'], ['zone', 'zone'], ['inst', 'inst']]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', String(b.value === state[k])));
   keep();
 }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* not saved */ } };
 $('presets').append(...PRESETS.map(([name, bars, style, bpm]) => h('button', { type: 'button', onclick: () => { Object.assign(state, { bars, style, bpm }); $('bars').value = bars; draw(); } }, name)));
-for (const id of ['show', 'zone']) document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { state[id] = b.value; draw(); }; });
+for (const id of ['show', 'zone', 'inst']) document.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { state[id] = b.value; draw(); }; });
 $('bars').value = state.bars;
 let typing; $('bars').oninput = e => { clearTimeout(typing); typing = setTimeout(() => { state.bars = e.target.value; draw(); }, 300); };
 draw();
