@@ -26,7 +26,8 @@ function ctx() {
 function stringBuffer(midi) {
   if (strings.has(midi)) return strings.get(midi);
   const sr = ac.sampleRate, freq = 440 * 2 ** ((midi - 69) / 12);
-  const n = Math.round(sr / freq - 0.5);
+  // Averaging each sample with the next one makes the loop half a sample shorter than n.
+  const n = Math.round(sr / freq + 0.5);
   const len = Math.floor(sr * (midi < 50 ? 2.6 : 2));
   const buffer = ac.createBuffer(1, len, sr), data = buffer.getChannelData(0);
   const line = new Float32Array(n);
@@ -39,15 +40,17 @@ function stringBuffer(midi) {
     line[p] = (line[p] + line[q]) * 0.5 * decay;
     p = q;
   }
-  const entry = { buffer, rate: freq / (sr / (n + 0.5)) };
+  const entry = { buffer, rate: freq / (sr / (n - 0.5)) };
   strings.set(midi, entry);
   return entry;
 }
 
-function pluck(midi, when, { vel = 0.8, length = 1.8, tone = 5200, dest } = {}) {
+// curve: [[seconds, semitones] …] moves the pitch while the note rings (bends, slides, vibrato).
+function pluck(midi, when, { vel = 0.8, length = 1.8, tone = 5200, dest, curve } = {}) {
   const { buffer, rate } = stringBuffer(midi);
   const src = ac.createBufferSource(), filter = ac.createBiquadFilter(), gain = ac.createGain();
   src.buffer = buffer; src.playbackRate.value = rate;
+  curve?.forEach(([dt, semis], i) => src.playbackRate[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](rate * 2 ** (semis / 12), when + dt));
   filter.type = 'lowpass'; filter.frequency.value = tone;
   gain.gain.setValueAtTime(vel, when);
   gain.gain.setValueAtTime(vel, when + Math.max(0.02, length - 0.05));
@@ -101,6 +104,7 @@ const STYLES = {
   rockers: { label: 'Rockers', kick: 'X.......X.......', rim: '........X.......', hat: 'x.x.x.x.x.x.x.x.', chords: '..S...S...S...S.', bass: 'R..R.5..R..R..5.' },
   steppers: { label: 'Steppers', kick: 'X...X...X...X...', rim: '........X.......', hat: 'x.x.x.x.x.x.x.x.', chords: '..S...S...S...S.', bass: 'R....5..R..R..8.' },
   shuffle: { label: 'Blues shuffle', kick: 'X.......X.......', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.', chords: 'D...x.U.D...x.U.', bass: 'R...3...5...3...', swing8: true },
+  swing: { label: 'Jazz swing', kick: 'x...x...x...x...', rim: '............x...', hat: 'X...x.x.X...x.x.', open: '....x.......x...', chords: '......S.....S...', bass: 'R...3...5...8...', swing8: true },
   click: { label: 'Click only' }
 };
 
@@ -218,6 +222,7 @@ class Band {
         }
       }
     }
+    if (!counting) this.onTick?.(this.step, this.next, sixteenth, d);
     this.queue.push({ time: t, step: i, beat: i >> 2, index, bar: barNo, counting, silent, left });
     if (this.queue.length > 200) this.queue.splice(0, 100);
     this.next += sixteenth;
@@ -238,9 +243,38 @@ function playNotes(notes, gap = 0.45, length = 1.2) {
   ctx();
   notes.forEach((n, i) => (Array.isArray(n) ? strum(n, ac.currentTime + 0.05 + i * gap, { length }) : pluck(n, ac.currentTime + 0.05 + i * gap, { length })));
 }
+// A driven lead tone: feed notes into the returned node.
+function drive(dest) {
+  ctx();
+  const input = ac.createGain(), shaper = ac.createWaveShaper(), cab = ac.createBiquadFilter(), level = ac.createGain();
+  input.gain.value = 5;
+  shaper.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 2.6));
+  shaper.oversample = '2x';
+  cab.type = 'lowpass'; cab.frequency.value = 3400;
+  level.gain.value = 0.3;
+  input.connect(shaper).connect(cab).connect(level).connect(dest || out);
+  return input;
+}
+const dead = (when, vel = 1, dest) => { ctx(); hiss(when, 0.2 * vel, 0.035, 'bandpass', 1500, dest); };
+// Follows the pitch at the microphone: calls back with Hz or null, returns a function that stops it.
+async function listen(onPitch, { size = 4096, lowHz, highHz } = {}) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  stop(); ctx();
+  const an = ac.createAnalyser(), source = ac.createMediaStreamSource(stream), buf = new Float32Array(an.fftSize = size);
+  source.connect(an);
+  let raf, frame = 0;
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    if (frame++ % (size > 4096 ? 4 : size < 4096 ? 2 : 3)) return;
+    an.getFloatTimeDomainData(buf);
+    onPitch(M.pitchOf(buf, ac.sampleRate, lowHz, highHz));
+  };
+  loop();
+  return () => { cancelAnimationFrame(raf); source.disconnect(); stream.getTracks().forEach(t => t.stop()); };
+}
 const cue = good => { ctx(); const t = ac.currentTime + 0.01; if (good) { beep(t, 0.16, 0.12, 'triangle', 880); beep(t + 0.08, 0.16, 0.2, 'triangle', 1320); } else beep(t, 0.2, 0.18, 'triangle', 200, 130); };
 const chime = () => { ctx(); [76, 83, 88].forEach((n, i) => pluck(n, ac.currentTime + 0.02 + i * 0.12, { vel: 0.5 })); };
 const stop = () => active?.stop();
 
-root.Sound = { ctx, Band, STYLES, pluck, strum, playChord, playNotes, cue, chime, stop, lengthOf, now: () => ac.currentTime, latency: () => (ac.outputLatency || 0) + (ac.baseLatency || 0), get active() { return active; } };
+root.Sound = { ctx, Band, STYLES, drive, dead, listen, pluck, strum, playChord, playNotes, cue, chime, stop, lengthOf, now: () => ac.currentTime, latency: () => (ac.outputLatency || 0) + (ac.baseLatency || 0), get active() { return active; } };
 })(window);

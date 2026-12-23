@@ -2,7 +2,7 @@
 (root => {
 'use strict';
 const KEY = 'music-library-practice-v1';
-const blank = () => ({ version: 1, days: {}, skills: {}, start: null, songs: [], games: {}, prefs: { length: 20 }, session: null });
+const blank = () => ({ version: 1, days: {}, skills: {}, start: null, songs: [], games: {}, tricks: {}, prefs: { length: 20 }, session: null });
 const read = () => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return blank(); } };
 let data = read();
 let available = true;
@@ -54,6 +54,14 @@ function saveSong(song) {
   save();
   return entry;
 }
+// Tricks: { saved, done } for each one; interests steer the trick of the day.
+function markTrick(id, field, on) {
+  const t = { ...data.tricks[id], [field]: on ? day() : undefined };
+  if (t.saved || t.done) data.tricks[id] = t; else delete data.tricks[id];
+  save();
+}
+const interests = () => data.prefs.topics || [];
+function setInterests(list) { data.prefs.topics = list; save(); }
 const removeSong = id => { data.songs = data.songs.filter(s => s.id !== id); save(); };
 function score(game, value, extra = {}) {
   const g = data.games[game] || { best: null, plays: 0 };
@@ -75,5 +83,5 @@ function restore(text) {
   for (const [k, v] of Object.entries(file.data)) if (OTHER.test(k) && typeof v === 'string') { JSON.parse(k === 'music-library-theme' ? 'null' : v); localStorage.setItem(k, v); }
   data = read();
 }
-root.Store = { get data() { return data; }, get available() { return available; }, GOAL, day, plus, save, week, activeDays, weeksInARow, addMinutes, rate, learned, due, daysUntil, saveSong, removeSong, score, backup, restore };
+root.Store = { get data() { return data; }, get available() { return available; }, GOAL, day, plus, save, week, activeDays, weeksInARow, addMinutes, rate, learned, due, daysUntil, saveSong, removeSong, markTrick, interests, setInterests, score, backup, restore };
 })(typeof window === 'undefined' ? globalThis : window);

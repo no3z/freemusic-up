@@ -9,6 +9,8 @@ const lesson = document.querySelector('#lesson');
 const lessonList = document.querySelector('#lesson-list');
 const storageKey = 'music-library-progress-v1';
 const courseKey = course => JSON.stringify([course.instrument, course.title, course.teacher]);
+// Also built by explore.js: keep both the same.
+const courseId = course => (course.instrument + ' ' + course.title).toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const normalize = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const routeInstrument = document.querySelector('#route-instrument');
 const routeLevel = document.querySelector('#route-level');
@@ -225,3 +227,13 @@ for (const select of [routeInstrument, routeLevel]) {
   });
 }
 renderRoute();
+
+// courses.html#course=<id> opens that course; #q=<words> searches.
+function fromAddress() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (params.has('q')) { search.value = params.get('q'); render(); }
+  const course = params.has('course') && courses.find(item => courseId(item) === params.get('course'));
+  if (course) openCourse(course);
+}
+addEventListener('hashchange', fromAddress);
+fromAddress();

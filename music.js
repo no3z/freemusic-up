@@ -228,11 +228,11 @@ function triad(c, near = 5) {
 
 // ---------- tuner ----------
 // Normalised autocorrelation with the first strong peak; returns Hz or null.
-function pitchOf(buf, rate) {
+function pitchOf(buf, rate, lowHz = 65, highHz = 500) {
   let rms = 0;
   for (const v of buf) rms += v * v;
   if (Math.sqrt(rms / buf.length) < 0.006) return null;
-  const lo = Math.floor(rate / 500), hi = Math.min(Math.floor(rate / 65), buf.length >> 1);
+  const lo = Math.floor(rate / highHz), hi = Math.min(Math.floor(rate / lowHz), buf.length >> 1);
   const n = buf.length - hi, r = new Float32Array(hi + 2);
   for (let lag = lo - 1; lag <= hi; lag++) {
     let ac = 0, e = 0;

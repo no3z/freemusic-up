@@ -32,4 +32,11 @@
     brand.after(button);
     update();
   });
+  // "/" opens the search from any page.
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,select,textarea,dialog')) return;
+    const box = document.getElementById('find') || document.getElementById('search');
+    e.preventDefault();
+    if (box) box.focus(); else location.href = 'library.html#find';
+  });
 })();

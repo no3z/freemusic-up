@@ -71,7 +71,24 @@ function panels() {
     ? [h('ul.rows', {}, songs.map(s => h('li', {}, h('a', { href: 'bridge.html#song=' + s.id }, s.title), h('small', {}, Music.pretty(s.loop))))), h('a.button.quiet', { href: 'bridge.html' }, 'New bridge')]
     : [h('p.big', {}, h('span.mini-prog', {}, h('i', {}, 'Em'), h('i', {}, 'C'), h('i', {}, 'G'), h('i', {}, 'D'), ' → ?')), h('p', {}, 'Type the chords of your chorus and hear bridges that lead back to it.'), h('a.button', { href: 'bridge.html' }, 'Open the Bridge lab')]);
 }
-function draw() { welcome(); board(); week(); panels(); }
+// What you are into decides the trick of the day and the suggestions.
+let choosing = false;
+function forYou() {
+  const into = Store.interests(), inst = Store.data.prefs.inst || 'both';
+  const first = Session.trick(), more = [];
+  for (let i = 1; more.length < 2 && i < 40; i++) { const t = Session.trick(i); if (t !== first && !more.includes(t)) more.push(t); }
+  const names = into.map(Tricks.topicName);
+  const change = fresh => { const s = Store.data.session; if (fresh && !s?.done.length) Session.today(Store.data.prefs.length, true); draw(); };
+  fill('foryou',
+    h('div.for-head', {}, h('h2', {}, into.length ? 'Because you like ' + names.slice(0, 2).join(' and ').toLowerCase().replace('r&b', 'R&B') + (names.length > 2 ? ' and more' : '') : 'Tricks for tonight'),
+      h('button.quiet', { type: 'button', 'aria-expanded': String(choosing), onclick: () => { choosing = !choosing; forYou(); } }, choosing ? 'Done' : into.length ? 'Change' : 'Tell me what you like')),
+    choosing ? h('div.chooser', {}, h('div.seg.small', { role: 'group', 'aria-label': 'Instrument' }, [['both', 'Both'], ['guitar', 'Guitar'], ['bass', 'Bass']].map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(inst === v), onclick: () => { Store.data.prefs.inst = v; Store.save(); change(true); } }, t))),
+      h('div.pills.topics', { role: 'group', 'aria-label': 'What you like' }, Tricks.TOPICS.filter(t => Tricks.TRICKS.some(x => x.topics.includes(t.id))).map(t => h('button', { type: 'button', 'aria-pressed': String(into.includes(t.id)), onclick: () => { Store.setInterests(into.includes(t.id) ? into.filter(x => x !== t.id) : [...into, t.id]); change(true); } }, t.name)))) : [],
+    h('div.trick-grid', {}, [first, ...more].map(TrickCard)),
+    h('p.for-foot', {}, into.length === 1 ? h('a.link', { href: 'library.html#topic=' + into[0] }, `Everything about ${names[0].toLowerCase()} →`) : h('a.link', { href: 'tricks.html' }, 'All tricks for guitar and bass →')));
+}
+$('ask').addEventListener('submit', e => { e.preventDefault(); location.href = 'library.html#' + new URLSearchParams({ q: $('find').value.trim() }); });
+function draw() { welcome(); board(); week(); forYou(); panels(); }
 document.querySelectorAll('#length button').forEach(b => b.addEventListener('click', () => {
   Store.data.prefs.length = +b.value; Store.save(); draw();
 }));

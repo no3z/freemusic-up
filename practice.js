@@ -62,6 +62,13 @@ function content(b) {
     current = player({ ...w, parts: w.style === 'click' ? {} : { chords: false } });
     return [list, current, next()];
   }
+  if (b.type === 'trick') {
+    const t = Tricks.byId(b.ref), v = Tab.view(t);
+    current = v.player;
+    return [h('p.do', {}, t.why), v.node, h('ul.how', {}, t.how.map(x => h('li', {}, x))),
+      h('div.rating', {}, h('button.primary', { type: 'button', onclick: () => { Store.markTrick(t.id, 'done', true); finish(); } }, 'I can play it'), h('button.primary.quiet', { type: 'button', onclick: finish }, 'Not yet, go on')),
+      h('p', {}, h('a.link', { href: 'tricks.html#' + t.id }, 'More about this trick →'))];
+  }
   if (b.type === 'game') { const box = h('div.game'); Games[b.ref](box); return [box, next()]; }
   const c = CREATE.find(x => x.id === b.ref);
   const where = c.page === 'bridge' ? ['bridge.html', 'Open the Bridge lab'] : ['jam.html', 'Open the Jam room'];

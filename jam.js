@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 const PRESETS = [
   ['Four-chord minor', 'Am F C G', 'pop', 84], ['Roots reggae', 'Am Am Dm Dm', 'onedrop', 74], ['Minor blues', 'Am7 Am7 Dm7 Am7 E7 Am7', 'shuffle', 88],
   ['12-bar blues', 'A7 A7 A7 A7 D7 D7 A7 A7 E7 D7 A7 E7', 'shuffle', 96], ['Funk vamp', 'E9 E9 A9 E9', 'funk', 92], ['Dorian groove', 'Em Em F#m F#m', 'bigbeat', 104],
-  ['Steppers dub', 'Dm Dm Bb C', 'steppers', 124], ['Dreamy', 'Cmaj7 Am9 Fmaj7 G', 'ballad', 72], ['Soul turnaround', 'Dm7 G7 Cmaj7 A7', 'half', 78]
+  ['Steppers dub', 'Dm Dm Bb C', 'steppers', 124], ['Dreamy', 'Cmaj7 Am9 Fmaj7 G', 'ballad', 72], ['Soul turnaround', 'Dm7 G7 Cmaj7 A7', 'half', 78], ['Jazz ii–V–I', 'Dm7 G7 Cmaj7 Cmaj7', 'swing', 112]
 ];
 const KEY = 'music-library-jam';
 let state = { bars: 'Am F C G', style: 'pop', bpm: 84, show: 'pent', zone: 'all' };

@@ -4,10 +4,12 @@ A free practice companion for guitar and songwriting: **https://no3z.github.io/f
 
 - **Today**: a pedalboard with a 10, 20 or 40 minute session built from what is new and what is due for review.
 - **Learn**: 24 short lessons with a backing band, for people who already play a little.
+- **Tricks**: 53 licks and tricks for guitar and bass, with a tab that plays, a band behind it and other keys.
+- **Bend lab**: which notes of the pentatonic to bend, how far, and a microphone check for your pitch.
 - **Bridge lab**: type your chorus, get bridges that lead back to it, change any chord, export MIDI.
 - **Jam room**: a band for any chords, with the notes to play lit up on the neck.
 - **Games**, a **tuner** and a **metronome** that trains your timing.
-- **Library**: courses, theory, guitar reference, melodies, songwriting, reggae and dub.
+- **Library**: search everything by word or topic; courses, theory, guitar reference, melodies, songwriting, reggae and dub.
 
 Plain HTML, CSS and JavaScript. No build step, no accounts, no tracking: progress stays in your browser.
 
