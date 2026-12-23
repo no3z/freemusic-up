@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101c1b">
+<meta name="theme-color" content="#ffc629">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Theory: the bridge formula | Music Library</title>
@@ -12,13 +12,14 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="workshop.css">
 <script defer src="workshop.js"></script>
+<link rel="stylesheet" href="shell.css">
 </head>
 <body>
-<header><div class="wrap nav"><a class="brand" href="index.html"><span class="mark">♫</span> Music Library</a><nav class="nav-links" aria-label="Sections"><a href="courses.html">Courses</a><a href="theory.html" aria-current="page">Theory</a><a href="guitar.html">Guitar</a><a href="melodies.html">Melodies</a><a href="songwriting.html">Songwriting</a><a href="reggae.html">Reggae &amp; Dub</a></nav></div></header>
+<header class="top"><a class="skip-link" href="#main">Skip to content</a><div class="nav"><a class="brand" href="index.html"><svg viewBox="0 0 28 34" aria-hidden="true"><rect width="28" height="34" rx="6" fill="#ffc629"/><circle cx="14" cy="10.5" r="5.5" fill="#1a1c22"/><path d="M14 10.5l2.6-3.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="25" r="4.5" fill="#1a1c22"/></svg>Music Library</a><nav class="nav-links" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="8.5" r="2"/><path d="M9 16h6"/></svg><span>Today</span></a><a href="learn.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-.6 8 1.2C14 4.4 17 4 20 5v13c-3-1-6-.6-8 1.2C10 17.4 7 17 4 18zM12 6.2v13"/></svg><span>Learn</span></a><a href="bridge.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8v11M21 8v11M3 15h18M3 9c4 5 14 5 18 0M9 12.5V15M15 12.5V15"/></svg><span>Bridge<span class="long"> lab</span></span></a><a href="jam.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2l2-6 4 13 3-9 2 4h3"/></svg><span>Jam</span></a><a href="games.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span>Games</span></a><a href="tools.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21l3-17h2l3 17zM9.5 14l8-8"/></svg><span>Tools</span></a><a href="library.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M14.5 4.5l4.5 15"/></svg><span>Library</span></a></nav></div><nav class="shelf" aria-label="Library"><div><a href="courses.html">Courses</a><a href="theory.html" aria-current="page">Theory</a><a href="guitar.html">Guitar</a><a href="melodies.html">Melodies</a><a href="songwriting.html">Songwriting</a><a href="reggae.html">Reggae &amp; Dub</a></div></nav></header>
 
 <section class="hero t-hero">
   <div class="wrap">
-    <p class="crumbs"><a href="index.html">Home</a> <span aria-hidden="true">/</span> Theory</p>
+    <p class="crumbs"><a href="library.html">Library</a> <span aria-hidden="true">/</span> Theory</p>
     <p class="eyebrow">THEORY · HARMONY AND BRIDGES · 10 CHAPTERS</p>
     <h1>The bridge <em>formula</em></h1>
     <p class="intro question-intro">“What is the formula for bridges? How do I know which chords go where?”</p>
@@ -26,7 +27,7 @@
     <p class="legend dark"><span class="ch-demo home">Em</span> back home (tonic) <span class="ch-demo dom">B7</span> dominant preparing the return <span class="ch-demo">Am</span> other chords</p>
     <div class="t-hero-links">
       <a class="primary" href="#degrees">Start with the seven degrees</a>
-      <a class="ghost" href="#algorithm">Jump to the algorithm</a>
+      <a class="ghost" href="bridge.html">Open the bridge calculator</a>
     </div>
   </div>
 </section>
@@ -50,7 +51,7 @@
   </details>
 </aside>
 
-<main class="t-main">
+<main id="main" class="t-main">
 
 <section id="degrees" class="chapter">
   <h2><span class="num">1</span>The seven degrees</h2>
@@ -177,6 +178,7 @@
     <article><span class="idx">10</span><h3>Strange, psychedelic</h3><p class="prog">Cmaj7 → Fmaj7 → Am9 → B7 → Em</p><p>Brings back a borrowed chord to surprise.</p></article>
   </div>
   <p class="note">They are starting points. The melody will decide which ones work best.</p>
+  <p class="see-also"><a href="bridge.html">Hear bridges for your own chorus, in any key, in the Bridge lab →</a></p>
 </section>
 
 <section id="your-songs" class="chapter">
@@ -330,7 +332,7 @@
   <p class="callout">Start with it, change a chord, add sevenths and ninths, play with inversions and listen to the emotion each combination creates.</p>
 </section>
 
-<nav class="next-workshop" aria-label="More sections"><a href="songwriting.html"><small>See also</small><b>← Songwriting &amp; production</b></a></nav>
+<nav class="next-workshop" aria-label="More sections"><a href="bridge.html"><small>Try it</small><b>Bridge lab →</b></a><a href="songwriting.html"><small>See also</small><b>← Songwriting &amp; production</b></a></nav>
 <a class="to-top" href="#contents">↑ Back to contents</a>
 </main>
 </div>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc629">
+<meta name="description" content="Type the chords of your chorus and get bridges that lead back to it. Hear them, change them, export MIDI.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bridge lab: bridge calculator | Music Library</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="app.css">
+<script defer src="music.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="store.js"></script>
+<script defer src="ui.js"></script>
+<script defer src="bridge-engine.js"></script>
+<script defer src="bridge.js"></script>
+<link rel="stylesheet" href="shell.css">
+</head>
+<body>
+<header class="top"><a class="skip-link" href="#main">Skip to content</a><div class="nav"><a class="brand" href="index.html"><svg viewBox="0 0 28 34" aria-hidden="true"><rect width="28" height="34" rx="6" fill="#ffc629"/><circle cx="14" cy="10.5" r="5.5" fill="#1a1c22"/><path d="M14 10.5l2.6-3.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="25" r="4.5" fill="#1a1c22"/></svg>Music Library</a><nav class="nav-links" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="8.5" r="2"/><path d="M9 16h6"/></svg><span>Today</span></a><a href="learn.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-.6 8 1.2C14 4.4 17 4 20 5v13c-3-1-6-.6-8 1.2C10 17.4 7 17 4 18zM12 6.2v13"/></svg><span>Learn</span></a><a href="bridge.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8v11M21 8v11M3 15h18M3 9c4 5 14 5 18 0M9 12.5V15M15 12.5V15"/></svg><span>Bridge<span class="long"> lab</span></span></a><a href="jam.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2l2-6 4 13 3-9 2 4h3"/></svg><span>Jam</span></a><a href="games.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span>Games</span></a><a href="tools.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21l3-17h2l3 17zM9.5 14l8-8"/></svg><span>Tools</span></a><a href="library.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M14.5 4.5l4.5 15"/></svg><span>Library</span></a></nav></div></header>
+<main id="main" class="wrap">
+  <h1>Bridge lab</h1>
+  <p class="lead">Type the chords of your chorus. You get a bridge that goes somewhere new and leads back to it.</p>
+  <div class="lab">
+    <form class="panel controls" onsubmit="return false">
+      <div class="field"><label for="loop">Your chorus</label><input type="text" id="loop" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" aria-describedby="keysay bad"><p id="bad" class="error" role="alert" hidden></p><p id="keysay" class="caption"></p><div id="examples" class="pills examples" aria-label="Examples"></div></div>
+      <div class="field"><span class="label" id="l-mood">The bridge should feel</span><div id="moods" class="pills" role="group" aria-labelledby="l-mood"></div><p id="moodhint" class="caption"></p></div>
+      <details class="more-options" id="more" open><summary>More options</summary><div>
+      <div class="field"><span class="label" id="l-end">How it returns</span><div id="endings" class="pills" role="group" aria-labelledby="l-end"></div><p id="endhint" class="caption"></p></div>
+      <div class="field"><span class="label" id="l-bars">Length</span><div id="bars" class="seg small" role="group" aria-labelledby="l-bars"></div></div>
+      <div class="field"><span class="label" id="l-col">Chord colour</span><div id="colour" class="seg small" role="group" aria-labelledby="l-col"></div></div>
+      <div class="field"><label for="scene">What the drums do</label><select id="scene"></select><p id="scenehint" class="caption"></p></div>
+      <div class="field"><label for="key">Key</label><select id="key"></select></div>
+      </div></details>
+    </form>
+    <div id="result">
+      <section class="panel" aria-label="Your bridge">
+        <div class="result-head"><h2 id="ideano" role="status"></h2><button type="button" class="button" id="another">Another idea</button></div>
+        <div id="timeline" class="timeline"></div>
+        <p class="legend"><span><i class="home"></i>home: rests</span><span><i class="away"></i>away: moves</span><span><i class="pull"></i>pull: wants to resolve</span><span>Tap a chord to change it</span></p>
+      </section>
+      <section id="player" aria-label="Listen"></section>
+      <section class="panel detail" id="detail" aria-live="polite"></section>
+      <section class="panel"><h2>Does it work as a bridge?</h2><ul id="checks" class="checks"></ul></section>
+      <section class="panel"><h2>Play it on guitar</h2><div id="shapes" class="chord-row"></div></section>
+      <section class="panel"><h2>Keep it</h2><div class="savebar"><input type="text" id="title" maxlength="80" placeholder="Song name" aria-label="Song name"><button type="button" class="primary" id="save">Save</button><button type="button" class="quiet" id="midi">Download MIDI</button><button type="button" class="quiet" id="copy">Copy chords</button><button type="button" class="quiet" id="share">Copy link</button></div><p class="caption">The MIDI file has chorus, bridge and chorus, with chords and bass on separate tracks for your DAW.</p></section>
+      <section class="panel" id="saved" hidden><h2>Your songs</h2><ul id="songlist" class="rows"></ul></section>
+      <p class="caption">Want the reasoning behind it? Read <a href="theory.html">Theory: the bridge formula</a> or take the lesson <a href="learn.html#bridge">Build a bridge</a>.</p>
+    </div>
+  </div>
+  <p class="keys-hint"><kbd>Space</kbd> play or stop · <kbd>N</kbd> another idea · <kbd>↑</kbd> <kbd>↓</kbd> tempo while playing</p>
+</main>
+<footer><div class="wrap"><p>The bridges come from common moves in tonal harmony and pop. They are starting points: your melody decides.</p></div></footer>
+</body>
+</html>
