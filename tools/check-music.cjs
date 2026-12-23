@@ -81,4 +81,11 @@ for (const midi of M.TUNING) for (const cents of [0, -20]) for (const rate of [4
 assert.equal(M.pitchOf(new Float32Array(4096), 44100), null);
 const file = M.midi([[{ note: 60, start: 0, length: 1 }]], 120, ['Chords']);
 assert.equal(String.fromCharCode(...file.slice(0, 4)), 'MThd');
+// Bass shapes: root first, every chord note present, nothing foreign, all inside one hand.
+for (const root of ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']) for (const type of ['', 'm', '7', 'm7', 'maj7', 'm7b5', 'dim7', 'sus4', 'aug']) {
+  const c = globalThis.Music.chord(root + type), b = globalThis.Music.bassShape(c), pcs = b.notes.map(n => n.midi % 12);
+  if (pcs[0] !== c.pc || !c.pcs.every(p => pcs.includes(p)) || !pcs.every(p => c.pcs.includes(p))) throw new Error('bass shape ' + root + type);
+  const frets = b.notes.map(n => n.fret).filter(Boolean);
+  if (Math.max(...frets) > b.from + 4 || Math.min(...frets) < b.from || new Set(b.notes.map(n => n.midi)).size !== b.notes.length) throw new Error('bass hand ' + root + type);
+}
 console.log('music core:', shapes, 'shapes checked');

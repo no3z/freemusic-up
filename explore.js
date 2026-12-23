@@ -91,7 +91,8 @@ const { h } = root.UI, { TOPICS } = root.Tricks;
 const $ = id => document.getElementById(id);
 const index = build({ TRICKS: root.Tricks.TRICKS, LESSONS: root.Lessons.LESSONS, courses, picks });
 const GROUPS = [['trick', 'Tricks to play now', 6], ['lesson', 'Lessons', 6], ['tool', 'Tools and games', 6], ['read', 'Read about it', 6], ['course', 'Free video courses', 6], ['song', 'Songs with tab', 8]];
-let state = { q: '', topic: '', inst: 'all' }, open = new Set();
+const mine = root.Site?.inst || 'all'; // the search starts with the visitor's instrument
+let state = { q: '', topic: '', inst: mine }, open = new Set();
 const row = e => h('a.hit', { href: e.url }, h('b', {}, e.title), h('small', {}, e.kind === 'course' ? `${e.inst[0].toUpperCase() + e.inst.slice(1)} · ${e.level} · ${e.count} videos` : e.text));
 function draw() {
   const busy = !!(state.q.trim() || state.topic);
@@ -108,16 +109,16 @@ function draw() {
     return h('section.found', {}, h('h2', {}, name, ' ', h('small', {}, list.length)),
       kind === 'trick' ? h('div.trick-grid', {}, shown.map(e => root.TrickCard(e.trick))) : h('div.hits', {}, shown.map(row)),
       list.length > few && !all && h('button.quiet', { type: 'button', onclick: () => { open.add(kind); draw(); } }, `Show all ${list.length}`));
-  }).filter(Boolean), h('p.also', {}, found.length ? '' : 'Try a shorter word or another instrument. ', state.q.trim() ? h('a.link', { href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(state.q.trim() + ' guitar lesson'), target: '_blank', rel: 'noopener' }, `Look for “${state.q.trim()}” on YouTube →`) : ''));
+  }).filter(Boolean), h('p.also', {}, found.length ? '' : 'Try a shorter word or another instrument. ', state.q.trim() ? h('a.link', { href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(state.q.trim() + ` ${state.inst === 'all' ? mine : state.inst} lesson`), target: '_blank', rel: 'noopener' }, `Look for “${state.q.trim()}” on YouTube →`) : ''));
 }
 function keep(push) {
-  const p = new URLSearchParams(Object.entries(state).filter(([, v]) => v && v !== 'all'));
+  const p = new URLSearchParams(Object.entries(state).filter(([k, v]) => v && (k !== 'inst' || v !== mine)));
   history[push ? 'pushState' : 'replaceState'](null, '', String(p) ? '#' + p : location.pathname);
   draw();
 }
 function load() {
   const hash = location.hash.slice(1), p = new URLSearchParams(hash);
-  state = { q: p.get('q') || '', topic: TOPICS.some(t => t.id === p.get('topic')) ? p.get('topic') : '', inst: ['guitar', 'bass', 'piano'].includes(p.get('inst')) ? p.get('inst') : 'all' };
+  state = { q: p.get('q') || '', topic: TOPICS.some(t => t.id === p.get('topic')) ? p.get('topic') : '', inst: ['all', 'guitar', 'bass', 'piano'].includes(p.get('inst')) ? p.get('inst') : mine };
   $('find').value = state.q;
   draw();
   if (hash === 'find') $('find').focus();

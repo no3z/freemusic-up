@@ -401,8 +401,12 @@ const CREATE = [
   { id: 'c-reggae', title: 'Change its clothes', text: 'Play a song of yours over the one drop groove. Keep the chords, change only the rhythm.', page: 'jam' },
   { id: 'c-dark', title: 'The dark version', text: 'Set the Bridge lab to Dark and find the borrowed chord you like most. Build four bars around it.', page: 'bridge' },
   { id: 'c-thirds', title: 'Only thirds', text: 'Jam for three minutes. Each time the chord changes, land on its third.', page: 'jam' },
-  { id: 'c-hook', title: 'Five-note hook', text: 'Five notes, one leap, one ending. Repeat it until you can sing it without the guitar.', page: 'jam' },
-  { id: 'c-soul', title: 'Add sevenths', text: 'Play a plain progression, then turn every chord into its 7th version. Which one changes the most?', page: 'jam' }
+  { id: 'c-hook', title: 'Five-note hook', text: 'Five notes, one leap, one ending. Repeat it until you can sing it without the guitar.', page: 'jam', inst: 'guitar' },
+  { id: 'c-soul', title: 'Add sevenths', text: 'Play a plain progression, then turn every chord into its 7th version. Which one changes the most?', page: 'jam', inst: 'guitar' },
+  { id: 'cb-one', inst: 'bass', title: 'One note, four grooves', text: 'Stay on the root for three minutes. Every four bars, change only the rhythm.', page: 'jam' },
+  { id: 'cb-line', inst: 'bass', title: 'A line you can sing', text: 'Two bars, five notes at most. Loop it until you can sing it without the bass.', page: 'jam' },
+  { id: 'cb-under', inst: 'bass', title: 'Change the floor', text: 'Loop two chords and play the third or the fifth of one of them instead of its root. Keep the version that surprises you.', page: 'jam' },
+  { id: 'cb-gap', inst: 'bass', title: 'Leave a hole', text: 'Make up a two-bar line and take one note out every time around. Stop just before it falls apart.', page: 'jam' }
 ];
 root.Lessons = { UNITS, LESSONS, WARMUPS, CREATE, byId: id => LESSONS.find(l => l.id === id) };
 })(typeof window === 'undefined' ? globalThis : window);

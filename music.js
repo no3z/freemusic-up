@@ -210,6 +210,16 @@ function guitar(c, near = 1) {
   const pick = shapes.sort((a, b) => Math.abs(a.at - near) - Math.abs(b.at - near))[0];
   return pick || null;
 }
+// Chord notes for a bass: the root on the E or A string and everything up to its octave in five frets.
+function bassShape(c) {
+  const low = mod(c.pc - 4), string = low <= 7 ? 0 : 1, fret = string ? mod(c.pc - 9) : low;
+  const from = Math.max(1, fret - 1), top = BASS[string] + fret + 12, notes = [];
+  for (let s = string; s < 4; s++) for (let f = fret === 0 || from === 1 ? 0 : from; f < from + 5; f++) {
+    const midi = BASS[s] + f;
+    if (midi >= BASS[string] + fret && midi <= top && c.pcs.includes(mod(midi)) && !notes.some(n => n.midi === midi)) notes.push({ string: s, fret: f, midi });
+  }
+  return { string, fret, from, notes: notes.sort((a, b) => a.midi - b.midi) };
+}
 const shapeNotes = shape => shape.frets.map((n, s) => (n === null ? null : TUNING[s] + n)).filter(n => n !== null);
 
 // Compact three-note grips on strings 1–3.
@@ -277,5 +287,5 @@ function midi(tracks, bpm, names = []) {
   return new Uint8Array(bytes);
 }
 
-root.Music = { LETTERS, FLATS, SHARPS, TUNING, BASS, QUALITIES, MODES, OPEN, mod, pretty, pc, spell, chord, make, parseList, isMinor, tonics, minorish, keyName, scaleNotes, diatonic, fromRoman, roman, inKey, job, detectKey, voiceLead, bassNote, guitar, triad, shapeNotes, pitchOf, midi };
+root.Music = { bassShape, LETTERS, FLATS, SHARPS, TUNING, BASS, QUALITIES, MODES, OPEN, mod, pretty, pc, spell, chord, make, parseList, isMinor, tonics, minorish, keyName, scaleNotes, diatonic, fromRoman, roman, inKey, job, detectKey, voiceLead, bassNote, guitar, triad, shapeNotes, pitchOf, midi };
 })(typeof window === 'undefined' ? globalThis : window);

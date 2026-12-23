@@ -9,7 +9,6 @@ const flush = () => { const m = Math.min(30, (Date.now() - started) / 60000); if
 function drawMap(active) {
   const inst = Session.path(), LESSONS = Session.lessons();
   document.getElementById('title').textContent = `${LESSONS.length} ${inst} lessons, one idea each`;
-  document.querySelectorAll('#path button').forEach(b => b.setAttribute('aria-pressed', String(b.value === inst)));
   const next = Session.nextLesson();
   map.replaceChildren(...UNITS.filter(u => (u.inst || 'guitar') === inst).map((u, i) => h('section.unit', { class: u.color }, h('h2', {}, h('span', {}, i + 1), u.name), h('p', {}, u.goal),
     h('ol', {}, LESSONS.filter(l => l.unit === u.id).map(l => h('li', {}, h('a', { href: '#' + l.id, class: (Store.learned(l.id) ? 'done' : '') + (l === next ? ' next' : ''), 'aria-current': l === active ? 'page' : null }, h('i.led'), h('span', {}, l.title), h('small', {}, Store.learned(l.id) ? 'learned' : l === next ? 'next' : l.min + ' min'))))))));
@@ -37,13 +36,6 @@ function show() {
   heading.focus({ preventScroll: true });
   scrollTo(0, 0);
 }
-document.getElementById('path').addEventListener('click', e => {
-  if (!e.target.value) return;
-  Store.data.prefs.path = e.target.value; Store.save();
-  // A session that has not started yet follows the new path.
-  if (Store.data.session && !Store.data.session.done.length) Session.today(Store.data.prefs.length, true);
-  drawMap();
-});
 main.addEventListener('playing', e => { if (e.detail && open) { if (!open.played) started = Date.now(); open.played = true; } });
 addEventListener('hashchange', show);
 addEventListener('pagehide', flush);

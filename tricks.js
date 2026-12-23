@@ -1,22 +1,22 @@
-// Tricks: a filterable list and one trick at a time (#id). Filters live in the address (#topic=blues&inst=bass).
+// Tricks: a filterable list and one trick at a time (#id). Filters live in the address (#topic=blues&level=1).
+// The header chooses the instrument.
 (() => {
 'use strict';
 const { h, keys, toast } = UI;
 const { TOPICS, TRICKS, byId, topicName } = Tricks;
 const $ = id => document.getElementById(id);
 const LEVEL = ['', 'Easy', 'Medium', 'Stretch'];
-let current, filter = { topic: '', inst: 'all', level: '0' }, began = 0;
+let current, filter = { topic: '', level: '0' }, began = 0;
 const flush = () => { if (began) Store.addMinutes(Math.min(30, (Date.now() - began) / 60000)); began = 0; };
 const address = f => { const q = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && v !== 'all' && v !== '0')); return '#' + q; };
-const matches = f => TRICKS.filter(t => (!f.topic || (f.topic === 'due' ? Tricks.due().includes(t) : f.topic === 'saved' ? Store.data.tricks[t.id]?.saved : t.topics.includes(f.topic))) && (f.inst === 'all' || t.inst === f.inst) && (f.level === '0' || t.level === +f.level));
+const matches = f => TRICKS.filter(t => (!f.topic || (f.topic === 'due' ? Tricks.due().includes(t) : f.topic === 'saved' ? Store.data.tricks[t.id]?.saved : t.topics.includes(f.topic))) && t.inst === Site.inst && (f.level === '0' || t.level === +f.level));
 
 function drawList() {
   const list = matches(filter);
-  document.querySelectorAll('#inst button').forEach(b => b.setAttribute('aria-pressed', String(b.value === filter.inst)));
   document.querySelectorAll('#level button').forEach(b => b.setAttribute('aria-pressed', String(b.value === filter.level)));
   const pill = (id, name) => h('button', { type: 'button', 'aria-pressed': String(filter.topic === id), onclick: () => set({ topic: filter.topic === id ? '' : id }) }, name);
-  const any = { ...filter, topic: '' };
-  $('topics').replaceChildren(pill('', 'Everything'), ...(Tricks.due().length ? [pill('due', `Back today (${Tricks.due().length})`)] : []), ...(Object.values(Store.data.tricks).some(t => t.saved) ? [pill('saved', '★ Saved')] : []), ...TOPICS.filter(t => matches({ ...any, topic: t.id }).length).map(t => pill(t.id, t.name)));
+  const any = { ...filter, topic: '' }, waiting = matches({ topic: 'due', level: '0' }).length;
+  $('topics').replaceChildren(pill('', 'Everything'), ...(waiting ? [pill('due', `Back today (${waiting})`)] : []), ...(Object.values(Store.data.tricks).some(t => t.saved) ? [pill('saved', '★ Saved')] : []), ...TOPICS.filter(t => matches({ ...any, topic: t.id }).length).map(t => pill(t.id, t.name)));
   const done = list.filter(t => Store.data.tricks[t.id]?.done).length;
   $('count').textContent = `${list.length} ${list.length === 1 ? 'trick' : 'tricks'}${done ? ` · ${done} you can play` : ''}`;
   $('list').replaceChildren(...(list.length ? list.map(TrickCard) : [h('p', {}, 'Nothing here yet. Try another level or topic.')]));
@@ -34,7 +34,7 @@ function show(t) {
     plan.replaceChildren(...(s ? [`${Store.daysUntil(id) <= 0 ? 'Ready for review today' : 'Comes back ' + UI.when(Store.daysUntil(id))}, at ${s.bpm} BPM. `, h('button.quiet', { type: 'button', onclick: () => { Store.forget(id); again(); toast('It will not come back on its own'); } }, 'Stop reviewing')] : ['Your answer decides when this trick comes back on your board.']));
   };
   if (t.tab) again();
-  const shown = matches(filter), list = shown.length > 1 && shown.includes(t) ? shown : TRICKS;
+  const shown = matches(filter), list = shown.length > 1 && shown.includes(t) ? shown : TRICKS.filter(x => x.inst === t.inst);
   const next = list[(list.indexOf(t) + 1) % list.length], before = list[(list.indexOf(t) - 1 + list.length) % list.length];
   const flag = (field, on, off) => h('button.quiet', { type: 'button', 'aria-pressed': String(!!mark[field]), onclick: e => {
     const now = !Store.data.tricks[t.id]?.[field];
@@ -64,16 +64,16 @@ function route() {
   if (t) show(t);
   else {
     const q = new URLSearchParams(hash);
-    filter = { topic: q.get('topic') || '', inst: ['guitar', 'bass'].includes(q.get('inst')) ? q.get('inst') : 'all', level: ['1', '2', '3'].includes(q.get('level')) ? q.get('level') : '0' };
+    filter = { topic: q.get('topic') || '', level: ['1', '2', '3'].includes(q.get('level')) ? q.get('level') : '0' };
     document.title = 'Tricks | Music Library';
     $('trick').replaceChildren();
     drawList();
   }
   if (t || !hash) scrollTo(0, 0);
 }
-$('inst').addEventListener('click', e => e.target.value && set({ inst: e.target.value }));
+document.querySelector('.bend-door').hidden = Site.inst === 'bass';
 $('level').addEventListener('click', e => e.target.value && set({ level: e.target.value }));
-$('lucky').onclick = () => { const list = matches(filter), fresh = list.filter(t => !Store.data.tricks[t.id]?.done), from = fresh.length ? fresh : list.length ? list : TRICKS; location.hash = from[Math.floor(Math.random() * from.length)].id; };
+$('lucky').onclick = () => { const list = matches(filter), fresh = list.filter(t => !Store.data.tricks[t.id]?.done), from = fresh.length ? fresh : list.length ? list : TRICKS.filter(t => t.inst === Site.inst); location.hash = from[Math.floor(Math.random() * from.length)].id; };
 $('trick').addEventListener('playing', e => { if (e.detail) began = Date.now(); else flush(); });
 addEventListener('hashchange', route);
 addEventListener('pagehide', () => { Sound.stop(); flush(); });

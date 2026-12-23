@@ -54,7 +54,7 @@ function ear(box) {
 
 const NECK = [{ name: 'Strings 5 and 6', strings: [0, 1] }, { name: 'Strings 3 and 4', strings: [2, 3] }, { name: 'Whole neck', strings: [0, 1, 2, 3, 4, 5] }, { name: 'With ♯ and ♭', strings: [0, 1, 2, 3, 4, 5], all: true }];
 const BASS_NECK = [{ name: 'Strings 3 and 4', strings: [0, 1] }, { name: 'Strings 1 and 2', strings: [2, 3] }, { name: 'Whole neck', strings: [0, 1, 2, 3] }, { name: 'With ♯ and ♭', strings: [0, 1, 2, 3], all: true }];
-function neckGame(box, inst = Store.data.prefs.inst === 'bass' ? 'bass' : 'guitar') {
+function neckGame(box, inst = root.Site?.inst || 'guitar') {
   const isBass = inst === 'bass', LEVELS = isBass ? BASS_NECK : NECK, game = isBass ? 'neckbass' : 'neck', count = isBass ? 4 : 6;
   let level = Store.data.games[game]?.level || 0, hits = 0, timer, endAt, target;
   const prompt = h('p.prompt', { role: 'status' }), info = h('p.say'), time = h('span.clock', {}, '60');
@@ -87,9 +87,7 @@ function neckGame(box, inst = Store.data.prefs.inst === 'bass' ? 'bass' : 'guita
   const lv = h('div'); const drawLevels = () => lv.replaceChildren(levels(LEVELS.map(l => l.name), level, i => { if (timer) return; level = i; drawLevels(); }));
   drawLevels();
   prompt.textContent = 'Tap the note you are asked for.'; info.textContent = best(game);
-  const who = levels(['Guitar', 'Bass'], isBass ? 1 : 0, i => { if (!timer) neckGame(box, i ? 'bass' : 'guitar'); });
-  who.setAttribute('aria-label', 'Instrument');
-  box.replaceChildren(who, lv, h('div.neck-head', {}, prompt, time), map, h('div.neck-foot', {}, info, go));
+  box.replaceChildren(lv, h('div.neck-head', {}, prompt, time), map, h('div.neck-foot', {}, info, go));
 }
 
 function pocket(box) {

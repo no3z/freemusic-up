@@ -30,8 +30,9 @@ const TUNINGS = {
   bass5: ['Bass, 5 strings', 'B E A D G', [23, 28, 33, 38, 43]]
 };
 const TUNING_KEY = 'music-library-tuning';
-let strings, tuning = 'standard';
-try { const saved = JSON.parse(localStorage.getItem(TUNING_KEY)); if (Object.hasOwn(TUNINGS, saved)) tuning = saved; } catch { /* standard */ }
+const here = Object.keys(TUNINGS).filter(id => id.startsWith('bass') === (Site.inst === 'bass'));
+let strings, tuning = here[0];
+try { const saved = JSON.parse(localStorage.getItem(TUNING_KEY)); if (here.includes(saved)) tuning = saved; } catch { /* standard */ }
 const flat = n => n.replace('b', '♭');
 let stopMic = null, smooth = null, quiet = 0;
 function setTuning(id) {
@@ -41,7 +42,7 @@ function setTuning(id) {
   $('strings').replaceChildren(...strings.map(([n, m], i) => h('button', { type: 'button', 'aria-label': `Hear string ${strings.length - i}, ${flat(n)}`, onclick: () => { Sound.ctx(); Sound.playNotes([m], 0, 2); } }, flat(n))));
   try { localStorage.setItem(TUNING_KEY, JSON.stringify(id)); } catch { /* not saved */ }
 }
-$('tuning').append(...Object.entries(TUNINGS).map(([id, [name]]) => h('option', { value: id, selected: id === tuning }, name)));
+$('tuning').append(...here.map(id => h('option', { value: id, selected: id === tuning }, TUNINGS[id][0])));
 $('tuning').onchange = e => { setTuning(e.target.value); if (stopMic) { stopTuner(); $('tune').click(); } };
 setTuning(tuning);
 function stopTuner() { stopMic?.(); stopMic = null; $('tune').textContent = 'Use the microphone'; $('tuner').classList.remove('live', 'good'); $('tunesay').textContent = 'Stopped.'; }

@@ -214,12 +214,14 @@ filters.forEach(button => button.addEventListener('click', () => {
   renderDashboard();
   render();
 }));
-renderDashboard();
-render();
+// The catalogue opens with the instrument chosen in the header.
+const played = Site.inst === 'bass' ? 'Bass' : 'Guitar';
+[...filters].find(button => button.dataset.filter === played).click();
 
 if (progress.path && Object.hasOwn(learningRoutes, progress.path.join(' '))) {
   [routeInstrument.value, routeLevel.value] = progress.path;
 }
+if (routeInstrument.value !== 'Piano') routeInstrument.value = played;
 for (const select of [routeInstrument, routeLevel]) {
   select.addEventListener('change', () => {
     progress.path = [routeInstrument.value, routeLevel.value];

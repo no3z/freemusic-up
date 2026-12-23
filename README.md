@@ -9,6 +9,8 @@ A free practice companion for guitar and songwriting: **https://no3z.github.io/f
 - **Bridge lab**: type your chorus, get bridges that lead back to it, change any chord, export MIDI.
 - **Jam room**: a band for any chords, with the notes to play lit up on the neck. Record yourself over it and listen back; takes stay in your browser.
 - **Games**, a **tuner** and a **metronome** that trains your timing.
+- **Guitar or bass**: one switch in the header changes the board, lessons, tricks, chord shapes, neck, tuner and courses.
+- **Five styles, three sizes**, light and dark, behind the “Aa” button. Compact shows more on the screen.
 - **Library**: search everything by word or topic; courses, theory, guitar reference, melodies, songwriting, reggae and dub.
 
 Plain HTML, CSS and JavaScript. No build step, no accounts, no tracking: progress stays in your browser.

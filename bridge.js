@@ -1,7 +1,7 @@
 // Bridge lab: chorus in, bridge out. The theory lives in bridge-engine.js.
 (() => {
 'use strict';
-const { h, chordFig, player, keys, toast, download } = UI;
+const { h, shapeFig, player, keys, toast, download } = UI;
 const M = Music, B = BridgeEngine;
 const { pretty } = M;
 const $ = id => document.getElementById(id);
@@ -90,7 +90,7 @@ function drawDetail() {
   const b = idea.bars[selected], before = selected ? idea.bars[selected - 1].chord : ctx.loop.at(-1);
   const options = B.swaps(idea.bars, selected, ctx);
   $('detail').replaceChildren(
-    chordFig(b.chord),
+    shapeFig(b.chord),
     h('div.detail-text', {}, h('h3', {}, `Why ${pretty(b.chord.name)}?`), h('p', {}, B.explain(idea.bars, selected, ctx)),
       h('p.notes', {}, 'Notes: ', b.chord.tones.map(t => h('span', { class: before.pcs.includes(M.pc(t)) ? 'kept' : '' }, pretty(t))), h('small', {}, ' underlined = kept from the chord before'))),
     h('div.swaps', {}, h('h3', {}, 'Swap it for'), h('div', {}, options.map(o => h('button', { type: 'button', onclick: () => {
@@ -133,8 +133,9 @@ function highlight(bar) {
   mark(document.querySelectorAll('#timeline .before'), 'before'); mark(document.querySelectorAll('#timeline .bar'), 'bridge'); mark(document.querySelectorAll('#timeline .after'), 'after');
 }
 function drawShapes() {
+  if (Site.inst === 'bass') $('shapes-title').textContent = 'Play it on bass';
   const unique = [...new Map(idea.bars.map(b => [b.chord.name, b.chord])).values()];
-  $('shapes').replaceChildren(...unique.map(c => chordFig(c)));
+  $('shapes').replaceChildren(...unique.map(c => shapeFig(c)));
 }
 function drawSongs() {
   const list = Store.data.songs;

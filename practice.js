@@ -73,7 +73,7 @@ function content(b) {
   if (b.type === 'game') { const box = h('div.game'); Games[b.ref](box); return [box, next()]; }
   const c = CREATE.find(x => x.id === b.ref);
   const where = c.page === 'bridge' ? ['bridge.html', 'Open the Bridge lab'] : ['jam.html', 'Open the Jam room'];
-  current = player({ bars: 'Am F C G', style: 'half', bpm: 84, styles: Object.keys(Sound.STYLES).filter(k => k !== 'click') });
+  current = player({ bars: 'Am F C G', style: 'half', bpm: 84, parts: { bass: Session.path() !== 'bass' }, styles: Object.keys(Sound.STYLES).filter(k => k !== 'click') });
   return [h('p.do', {}, c.text), current, h('p', {}, h('a.link', { href: where[0], target: '_blank' }, where[1] + ' in a new tab →')), next()];
 }
 const next = () => h('div.rating', {}, h('button.primary', { type: 'button', onclick: finish }, session.blocks.every((_, i) => i === index || session.done.includes(i)) ? 'Finish session' : 'Done, next pedal'));

@@ -52,6 +52,25 @@ function chordFig(c, { near, triad, caption = true, play = true } = {}) {
   return h('button.chord-fig', { type: 'button', title: 'Hear ' + pretty(c.name), 'aria-label': 'Hear ' + pretty(c.name), onclick: () => (triad ? S.playNotes([M.shapeNotes(shape)]) : S.playChord(c, { near })) }, label, fig);
 }
 
+// The notes of a chord on four strings, from the root up to its octave, inside one hand position.
+const DEGREE = ['1', '♭9', '9', '♭3', '3', '4', '♭5', '5', '♯5', '6', '♭7', '7'];
+function bassFig(c) {
+  if (typeof c === 'string') c = M.chord(c);
+  const { string, fret, from, notes } = M.bassShape(c);
+  const left = 34, top = 26, sw = 18, fh = 19;
+  const fig = s('svg', { viewBox: '0 0 120 132', role: 'img', 'aria-label': `${c.name} on bass, root on the ${string ? 'A' : 'E'} string, fret ${fret}` });
+  for (let i = 0; i <= 5; i++) fig.append(s('line', { x1: left, x2: left + sw * 3, y1: top + fh * i, y2: top + fh * i, class: i === 0 && from === 1 ? 'nut' : 'fret' }));
+  for (let i = 0; i < 4; i++) fig.append(s('line', { x1: left + sw * i, x2: left + sw * i, y1: top, y2: top + fh * 5, class: 'string' }));
+  if (from > 1) fig.append(s('text', { x: left + sw * 3 + 17, y: top + fh / 2 + 4, class: 'base' }, from));
+  for (const n of notes) {
+    const x = left + sw * n.string, y = n.fret ? top + fh * (n.fret - from + 0.5) : top - 11, step = M.mod(n.midi - notes[0].midi);
+    fig.append(s('circle', { cx: x, cy: y, r: 7.5, class: step ? 'dot' : 'dot rootnote' }), s('text', { x, y: y + 3.2, class: step ? 'deg' : 'deg on' }, DEGREE[step]));
+  }
+  return h('button.chord-fig', { type: 'button', title: 'Hear ' + pretty(c.name), 'aria-label': 'Hear the notes of ' + pretty(c.name), onclick: () => S.playNotes(notes.map(n => n.midi), 0.28, 0.9) }, h('span.chord-name', {}, pretty(c.name)), fig);
+}
+// The picture of a chord for the instrument the visitor plays.
+const shapeFig = c => (root.Site?.inst === 'bass' ? bassFig(c) : chordFig(c));
+
 // ---------- neck map ----------
 // marks(pc, string, fret) -> {cls, text} | null. Strings: 0 = low E. Pass tuning: Music.BASS for a bass.
 function neck({ from = 0, to = 12, marks, onpick, tuning = M.TUNING, label = tuning === M.BASS ? 'Bass neck' : 'Guitar neck' }) {
@@ -191,5 +210,5 @@ function download(name, bytes, type) {
   const a = h('a', { href: URL.createObjectURL(new Blob([bytes], { type })), download: name });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-root.UI = { h, s, chordFig, neck, scaleMarks, pattern, toBars, player, keys, rating, when, toast, download };
+root.UI = { h, s, chordFig, bassFig, shapeFig, neck, scaleMarks, pattern, toBars, player, keys, rating, when, toast, download };
 })(window);
