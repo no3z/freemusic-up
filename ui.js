@@ -173,6 +173,13 @@ function keys(getPlayer, extra = {}) {
     else extra[e.key]?.(e);
   });
 }
+// "How did it go?" buttons shared by lessons, tricks and the session.
+function rating(id, getBpm, done, top) {
+  return h('div.rating', { role: 'group', 'aria-label': 'How did it go?' }, h('p', {}, 'How did it go?'),
+    [['hard', 'Still hard', 'again tomorrow, a bit slower'], ['ok', 'Getting there', 'again in a few days'], ['clean', 'Clean', top ? 'a longer rest' : 'longer rest, a bit faster']].map(([r, t, sub]) =>
+      h('button', { type: 'button', class: r, onclick: () => { const s = root.Store.rate(id, r, getBpm(), new Date(), top); done?.(r, s); } }, h('b', {}, t), h('small', {}, sub))));
+}
+const when = n => (n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`);
 let toastTimer;
 function toast(text) {
   let box = document.querySelector('.toast');
@@ -184,5 +191,5 @@ function download(name, bytes, type) {
   const a = h('a', { href: URL.createObjectURL(new Blob([bytes], { type })), download: name });
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-root.UI = { h, s, chordFig, neck, scaleMarks, pattern, toBars, player, keys, toast, download };
+root.UI = { h, s, chordFig, neck, scaleMarks, pattern, toBars, player, keys, rating, when, toast, download };
 })(window);

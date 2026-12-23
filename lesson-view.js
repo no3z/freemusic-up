@@ -93,12 +93,5 @@ function videoTitle(url) {
   if (!Object.keys(VIDEO).length && typeof courses !== 'undefined') for (const c of courses) for (const l of c.links) VIDEO[l.url] ||= l.title;
   return VIDEO[url] || 'Watch on YouTube';
 }
-// "How did it go?" buttons shared by the lesson page and the session.
-function rating(id, getBpm, done) {
-  const box = h('div.rating', { role: 'group', 'aria-label': 'How did it go?' }, h('p', {}, 'How did it go?'),
-    [['hard', 'Still hard', 'again tomorrow, a bit slower'], ['ok', 'Getting there', 'again in 2 days'], ['clean', 'Clean', 'longer rest, a bit faster']].map(([r, t, sub]) =>
-      h('button', { type: 'button', class: r, onclick: () => { const s = Store.rate(id, r, getBpm()); done?.(r, s); } }, h('b', {}, t), h('small', {}, sub))));
-  return box;
-}
-root.LessonView = { view, picture, rating };
+root.LessonView = { view, picture };
 })(window);

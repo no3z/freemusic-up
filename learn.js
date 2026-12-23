@@ -26,9 +26,9 @@ function show() {
   current = v.player; open = { played: false };
   const heading = h('h1', { tabindex: '-1' }, l.title);
   const foot = h('div.lesson-foot');
-  foot.append(LessonView.rating(l.id, () => v.bpm, (r, s) => {
+  foot.append(UI.rating(l.id, () => v.bpm, (r, s) => {
     flush(); drawMap(l);
-    toast(`Saved. Review ${Store.daysUntil(l.id) === 1 ? 'tomorrow' : 'in ' + Store.daysUntil(l.id) + ' days'}`);
+    toast(`Saved. Review ${UI.when(Store.daysUntil(l.id))}`);
     foot.replaceChildren(h('p.saved', {}, 'Saved', s.bpm && l.target ? ` · next time at ${s.bpm} BPM` : '', '. It will come back in your daily board.'), after ? h('a.button', { href: '#' + after.id }, 'Next: ' + after.title) : h('a.button', { href: 'index.html' }, 'Back to today'));
   }));
   main.hidden = false;

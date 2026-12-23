@@ -13,6 +13,10 @@ let s = S.rate('a', 'clean', 80, now); assert.equal(s.due, '2026-12-25'); assert
 s = S.rate('a', 'clean', 84, at(2026, 12, 25)); assert.equal(s.due, '2026-12-29');
 s = S.rate('a', 'hard', 88, at(2026, 12, 29)); assert.equal(s.due, '2026-12-30'); assert.equal(s.bpm, 82);
 assert.deepEqual(S.due(at(2026, 12, 29)), []); assert.deepEqual(S.due(at(2026, 12, 31)), ['a']);
+// A second answer on the same day replaces the first, and a clean take stops at the top tempo.
+s = S.rate('b', 'clean', 88, now, 90); assert.equal(s.bpm, 90); s = S.rate('b', 'clean', 90, now, 90); assert.equal(s.due, '2026-12-25'); assert.equal(s.bpm, 90);
+s = S.rate('b', 'hard', 90, now, 90); assert.equal(s.due, '2026-12-24'); assert.equal(s.first, '2026-12-23');
+S.forget('b'); assert.equal(S.learned('b'), false);
 for (const d of [14, 15, 17, 19]) S.addMinutes(20, at(2026, 12, d));
 assert.equal(S.weeksInARow(now), 1);
 for (const d of [21, 22, 23]) S.addMinutes(10, at(2026, 12, d));

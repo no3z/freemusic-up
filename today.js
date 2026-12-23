@@ -38,7 +38,7 @@ function week() {
 }
 function welcome() {
   const box = $('welcome');
-  if (Store.data.start || Object.keys(Store.data.skills).length) { box.hidden = true; return; }
+  if (Store.data.start || Object.keys(Store.data.skills).some(byId)) { box.hidden = true; return; }
   box.hidden = false;
   const levels = [['motor', 'My chord changes are still slow', 'Start with Steady hands'], ['roots', 'I play songs with open chords', 'Start with The neck'], ['numbers', 'I use barre chords and a scale or two', 'Start with Why chords work'], ['b-pulse', 'I play bass', 'Start with Hold it down']];
   box.replaceChildren(h('h2', {}, 'Where are you now?'), h('div.levels', {}, levels.map(([id, t, sub]) => h('button', { type: 'button', onclick: () => {
@@ -59,14 +59,15 @@ function panels() {
   fill('next', h('h2', {}, 'Your path'), h('div.track', { role: 'img', 'aria-label': `${done} of ${LESSONS.length} lessons learned` }, LESSONS.map(l => h('i', { class: UNITS.find(x => x.id === l.unit).color + (Store.learned(l.id) ? ' lit' : '') + (l === next ? ' here' : '') }))),
     next ? [h('p.big', {}, next.title), h('p', {}, next.why), h('a.button', { href: 'learn.html#' + next.id }, 'Open lesson')] : [h('p.big', {}, `You have been through all ${LESSONS.length} lessons`), h('p', {}, 'Reviews keep coming, and the songs are yours to write.'), h('a.button', { href: 'bridge.html' }, 'Open the Bridge lab')]);
 
-  const skills = Object.entries(Store.data.skills).filter(([id]) => byId(id));
-  const due = Store.due().filter(byId);
+  const what = id => byId(id) || Tricks.ofSkill(id);
+  const skills = Object.entries(Store.data.skills).filter(([id]) => what(id));
+  const due = Store.due().filter(what);
   fill('review', h('h2', {}, 'Keep it fresh'), skills.length
     ? h('ul.rows', {}, [...due.map(id => [id, Store.data.skills[id]]), ...skills.filter(([id]) => !due.includes(id)).sort((a, b) => (a[1].due < b[1].due ? -1 : 1))].slice(0, 5).map(([id, s]) => {
       const n = Store.daysUntil(id);
-      return h('li', {}, h('a', { href: 'learn.html#' + id }, byId(id).title), s.log?.length > 1 ? spark(s.log) : '', h('small', {}, s.bpm ? s.bpm + ' BPM · ' : '', n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`));
+      return h('li', {}, h('a', { href: byId(id) ? 'learn.html#' + id : 'tricks.html#' + what(id).id }, what(id).title), s.log?.length > 1 ? spark(s.log) : '', h('small', {}, s.bpm ? s.bpm + ' BPM · ' : '', UI.when(n)));
     }))
-    : h('p', {}, 'Every lesson you play comes back for review: after a day or two at first, then further and further apart. Your tempo for each one is kept here.'));
+    : h('p', {}, 'Every lesson and trick you play comes back for review: after a day or two at first, then further and further apart. Your tempo for each one is kept here.'));
 
   const songs = Store.data.songs.slice(0, 4);
   fill('songs', h('h2', {}, 'Your songs'), songs.length

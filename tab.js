@@ -230,5 +230,17 @@ function view(trick, extra = {}) {
   box.append(sheet, say, p);
   return { node: box, player: p };
 }
-root.Tab = { TUNINGS, parse, pitches, movable, shiftFor, moveBars, curve, sound, draw, view };
+// The same trick with the tempo you left it at, and the buttons that bring it back for review.
+function practice(trick, done) {
+  const { Store, Tricks, UI } = root;
+  const id = Tricks.skill(trick);
+  let bpm = Store.data.skills[id]?.bpm || trick.bpm;
+  const v = view(trick, { bpm, target: bpm < trick.bpm ? trick.bpm + ' BPM' : null, onTempo: n => { bpm = n; } });
+  const rating = UI.rating(id, () => bpm, (r, s) => {
+    if (r !== 'ok') Store.markTrick(trick.id, 'done', r === 'clean');
+    done(r, s);
+  }, trick.bpm);
+  return { ...v, rating };
+}
+root.Tab = { practice, TUNINGS, parse, pitches, movable, shiftFor, moveBars, curve, sound, draw, view };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -332,7 +332,12 @@ const TRICKS = [
     ['Cut a strip as wide as the strings and push it under them, right next to the bridge.', 'Turn the treble down and pluck over the end of the neck.', 'No sponge? Rest the side of your palm by the bridge and pluck with the thumb.'],
     'Play the same line with fingers, with a pick and with the thumb. Three different songs.', {})
 ];
-root.Tricks = { TOPICS, TRICKS, byId: id => TRICKS.find(t => t.id === id), topicName: id => TOPICS.find(t => t.id === id)?.name || id };
+// Tricks share the review schedule with the lessons: their key there is 't:' and the id.
+const byId = id => TRICKS.find(t => t.id === id);
+const skill = t => 't:' + t.id;
+const ofSkill = key => (key.startsWith('t:') ? byId(key.slice(2)) : undefined);
+const due = () => root.Store.due().map(ofSkill).filter(Boolean);
+root.Tricks = { TOPICS, TRICKS, byId, skill, ofSkill, due, topicName: id => TOPICS.find(t => t.id === id)?.name || id };
 })(typeof window === 'undefined' ? globalThis : window);
 // Card shared by the tricks page, the bend lab and the home page.
 if (typeof window !== 'undefined') window.TrickCard = t => {

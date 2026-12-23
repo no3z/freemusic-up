@@ -8,7 +8,7 @@ const LEVEL = ['', 'Easy', 'Medium', 'Stretch'];
 let current, filter = { topic: '', inst: 'all', level: '0' }, began = 0;
 const flush = () => { if (began) Store.addMinutes(Math.min(30, (Date.now() - began) / 60000)); began = 0; };
 const address = f => { const q = new URLSearchParams(Object.entries(f).filter(([k, v]) => v && v !== 'all' && v !== '0')); return '#' + q; };
-const matches = f => TRICKS.filter(t => (!f.topic || (f.topic === 'saved' ? Store.data.tricks[t.id]?.saved : t.topics.includes(f.topic))) && (f.inst === 'all' || t.inst === f.inst) && (f.level === '0' || t.level === +f.level));
+const matches = f => TRICKS.filter(t => (!f.topic || (f.topic === 'due' ? Tricks.due().includes(t) : f.topic === 'saved' ? Store.data.tricks[t.id]?.saved : t.topics.includes(f.topic))) && (f.inst === 'all' || t.inst === f.inst) && (f.level === '0' || t.level === +f.level));
 
 function drawList() {
   const list = matches(filter);
@@ -16,7 +16,7 @@ function drawList() {
   document.querySelectorAll('#level button').forEach(b => b.setAttribute('aria-pressed', String(b.value === filter.level)));
   const pill = (id, name) => h('button', { type: 'button', 'aria-pressed': String(filter.topic === id), onclick: () => set({ topic: filter.topic === id ? '' : id }) }, name);
   const any = { ...filter, topic: '' };
-  $('topics').replaceChildren(pill('', 'Everything'), ...(Object.values(Store.data.tricks).some(t => t.saved) ? [pill('saved', '★ Saved')] : []), ...TOPICS.filter(t => matches({ ...any, topic: t.id }).length).map(t => pill(t.id, t.name)));
+  $('topics').replaceChildren(pill('', 'Everything'), ...(Tricks.due().length ? [pill('due', `Back today (${Tricks.due().length})`)] : []), ...(Object.values(Store.data.tricks).some(t => t.saved) ? [pill('saved', '★ Saved')] : []), ...TOPICS.filter(t => matches({ ...any, topic: t.id }).length).map(t => pill(t.id, t.name)));
   const done = list.filter(t => Store.data.tricks[t.id]?.done).length;
   $('count').textContent = `${list.length} ${list.length === 1 ? 'trick' : 'tricks'}${done ? ` · ${done} you can play` : ''}`;
   $('list').replaceChildren(...(list.length ? list.map(TrickCard) : [h('p', {}, 'Nothing here yet. Try another level or topic.')]));
@@ -25,9 +25,16 @@ function set(change) { const next = address({ ...filter, ...change }); if (next 
 
 function show(t) {
   const mark = Store.data.tricks[t.id] || {};
-  const v = Tab.view(t);
+  const v = t.tab ? Tab.practice(t, (r, s) => { toast(`Back ${UI.when(Store.daysUntil(Tricks.skill(t)))} at ${s.bpm} BPM`); if (r === 'clean' && !current.band.playing) Sound.chime(); again(); }) : {};
   current = v.player;
-  const list = matches(filter).includes(t) ? matches(filter) : TRICKS;
+  // When this trick is in the reviews, say when it returns and offer a way out.
+  const plan = h('p.trick-plan', { role: 'status' });
+  const again = () => {
+    const id = Tricks.skill(t), s = Store.data.skills[id];
+    plan.replaceChildren(...(s ? [`${Store.daysUntil(id) <= 0 ? 'Ready for review today' : 'Comes back ' + UI.when(Store.daysUntil(id))}, at ${s.bpm} BPM. `, h('button.quiet', { type: 'button', onclick: () => { Store.forget(id); again(); toast('It will not come back on its own'); } }, 'Stop reviewing')] : ['Your answer decides when this trick comes back on your board.']));
+  };
+  if (t.tab) again();
+  const shown = matches(filter), list = shown.length > 1 && shown.includes(t) ? shown : TRICKS;
   const next = list[(list.indexOf(t) + 1) % list.length], before = list[(list.indexOf(t) - 1 + list.length) % list.length];
   const flag = (field, on, off) => h('button.quiet', { type: 'button', 'aria-pressed': String(!!mark[field]), onclick: e => {
     const now = !Store.data.tricks[t.id]?.[field];
@@ -44,7 +51,8 @@ function show(t) {
         h('details.tab-help', {}, h('summary', {}, 'How to read this tab'), h('p', {}, 'Lines are strings, with the thinnest on top. Numbers are frets. An arrow is a bend: “full” sounds two frets higher, ½ one fret, ¼ a touch. (7) is a fret you hold while the string is bent. h hammer-on, p pull-off, a slanted line is a slide, a wave is vibrato, × a dead note, PM palm mute, ‹12› a harmonic. T means tap on guitar and thumb slap on bass; P is a pop. A dot means short. Tap any note to hear it.'))),
       h('section.lesson-part', {}, h('h3', {}, t.tab ? 'How to play it' : 'How to do it'), h('ul.how', {}, t.how.map(x => h('li', {}, x)))),
       h('section.lesson-part.use', {}, h('h3', {}, 'Now make it yours'), h('p', {}, t.twist), t.link && h('a.link', { href: t.link[0] }, t.link[1] + ' →'))),
-    h('div.trick-foot', {}, flag('done', '✓ I can play it', 'I can play it'), flag('saved', '★ Saved', '☆ Save'), h('span.pills.examples', {}, t.topics.map(k => h('button', { type: 'button', onclick: () => { location.hash = 'topic=' + k; } }, topicName(k))))),
+    t.tab && h('div', {}, v.rating, plan),
+    h('div.trick-foot', {}, !t.tab && flag('done', '✓ I can do it', 'I can do it'), flag('saved', '★ Saved', '☆ Save'), h('span.pills.examples', {}, t.topics.map(k => h('button', { type: 'button', onclick: () => { location.hash = 'topic=' + k; } }, topicName(k))))),
     h('nav.trick-nav', { 'aria-label': 'More tricks' }, h('a.button.quiet', { href: '#' + before.id }, '← ' + before.title), h('a.button', { href: '#' + next.id }, next.title + ' →')));
   document.title = t.title + ' | Tricks';
   heading.focus({ preventScroll: true });

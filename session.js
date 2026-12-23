@@ -2,7 +2,7 @@
 (root => {
 'use strict';
 const { LESSONS, UNITS, WARMUPS, CREATE, byId } = root.Lessons;
-const Store = root.Store, { TRICKS } = root.Tricks;
+const Store = root.Store, Tricks = root.Tricks, { TRICKS } = Tricks;
 // Which path the daily board follows: 'guitar' or 'bass'.
 const path = () => Store.data.prefs.path || (Store.data.prefs.inst === 'bass' ? 'bass' : 'guitar');
 const lessons = (inst = path()) => LESSONS.filter(l => (l.inst || 'guitar') === inst);
@@ -14,37 +14,49 @@ const nextLesson = () => {
   const order = [...list.slice(from), ...list.slice(0, from)];
   return order.find(l => !Store.learned(l.id)) || null;
 };
+// What to review, in order: lessons that are due, tricks that are due, then lessons that could wait.
 const reviews = () => {
   const due = Store.due().filter(byId);
   const rest = Object.keys(Store.data.skills).filter(id => byId(id) && !due.includes(id)).sort((a, b) => (Store.data.skills[a].due < Store.data.skills[b].due ? -1 : 1));
-  return [...due, ...rest].map(byId);
+  const lesson = id => ({ type: 'review', ref: id, name: 'Review', title: byId(id).title, color: color(id) });
+  return [...due.map(lesson), ...Tricks.due().map(t => ({ type: 'trick', ref: t.id, name: 'Review', title: t.title, color: 'coral' })), ...rest.map(lesson)];
 };
+// Tricks already in the reviews come back on their own day, so they are not offered as new.
+const known = t => { const s = Store.data.skills[Tricks.skill(t)], done = Store.data.tricks[t.id]?.done; return s ? s.first !== Store.day() : !!done && done !== Store.day(); };
 // The trick of the day follows the visitor's interests and instrument; tricks they can already play come last.
 function trick(offset = 0) {
   const into = Store.interests(), inst = Store.data.prefs.inst;
   const mine = TRICKS.filter(t => t.tab && (!inst || inst === 'both' || t.inst === inst) && (!into.length || t.topics.some(k => into.includes(k))));
-  const pool = mine.length ? mine : TRICKS.filter(t => t.tab && (!inst || inst === 'both' || t.inst === inst));
-  const fresh = pool.filter(t => !Store.data.tricks[t.id]?.done || Store.data.tricks[t.id].done === Store.day());
-  return pick(fresh.length ? fresh : pool, offset);
+  const all = TRICKS.filter(t => t.tab && (!inst || inst === 'both' || t.inst === inst));
+  const fresh = [mine, all].map(list => list.filter(t => !known(t))).find(list => list.length);
+  return pick(fresh || all, offset);
 }
 function plan(length) {
-  const next = nextLesson(), old = reviews();
+  const next = nextLesson(), queue = reviews(), few = queue.length < 2;
+  const dueTrick = queue.some(q => q.type === 'trick'), freshDay = seed() % 3 === 0;
   const warm = pick(WARMUPS.filter(w => (w.inst || 'guitar') === path())), create = pick(CREATE);
-  const game = pick(['ear', 'neck', 'pocket']), lick = trick();
+  const game = pick(['ear', 'neck', 'pocket']), used = [];
   const GAME = { ear: ['Ear', 'Name the chord you hear'], neck: ['Neck', 'Find the notes'], pocket: ['Pocket', 'Tap in time'] };
   const block = {
     warm: m => ({ type: 'warm', ref: warm.id, name: 'Warm-up', title: warm.title, minutes: m, color: 'steel' }),
     learn: m => next && { type: 'learn', ref: next.id, name: 'New', title: next.title, minutes: m, color: color(next.id) },
-    review: (m, i = 0) => old[i] && { type: 'review', ref: old[i].id, name: 'Review', title: old[i].title, minutes: m, color: color(old[i].id) },
+    review: m => { const b = queue.shift(); if (b) used.push(b.ref); return b && { ...b, minutes: m }; },
     game: m => ({ type: 'game', ref: game, name: GAME[game][0], title: GAME[game][1], minutes: m, color: 'pink' }),
-    trick: m => ({ type: 'trick', ref: lick.id, name: 'Trick', title: lick.title, minutes: m, color: 'coral' }),
+    // A trick that is due goes before a new one, but every third day is for something new.
+    trick: m => {
+      const back = freshDay ? null : queue.find(q => q.type === 'trick');
+      if (back) return { ...back, minutes: m };
+      let t = trick();
+      for (let i = 1; used.includes(t.id) && i < TRICKS.length; i++) t = trick(i);
+      return { type: 'trick', ref: t.id, name: known(t) ? 'Review' : 'Trick', title: t.title, minutes: m, color: 'coral' };
+    },
     create: m => ({ type: 'create', ref: create.id, name: 'Create', title: create.title, minutes: m, color: 'violet' })
   };
   const wanted = {
-    10: [block.warm(2), block.learn(6) || block.review(6), seed() % 2 ? block.trick(2) : block.game(2)],
-    20: [block.warm(2), block.review(4), block.learn(7) || block.review(6, 1), block.trick(4), seed() % 2 ? block.game(3) : block.create(3)],
-    40: [block.warm(4), block.review(6), block.learn(9) || block.review(8, 2), block.review(5, 1), block.trick(7), old.length < 2 && block.game(4), block.create(9)]
-  }[length];
+    10: () => [block.warm(2), block.learn(6) || block.review(6), dueTrick || seed() % 2 ? block.trick(2) : block.game(2)],
+    20: () => [block.warm(2), block.review(4), block.learn(7) || block.review(6), block.trick(4), seed() % 2 ? block.game(3) : block.create(3)],
+    40: () => [block.warm(4), block.review(6), block.learn(9) || block.review(8), block.review(5), block.trick(7), few && block.game(4), block.create(9)]
+  }[length]();
   const blocks = wanted.filter(Boolean);
   // Time that nothing is due for goes to the new lesson, then to creating.
   const spare = length - blocks.reduce((s, b) => s + b.minutes, 0);

@@ -30,20 +30,24 @@ function addMinutes(minutes, now = new Date()) {
   save();
 }
 // rating: 'hard' | 'ok' | 'clean'. Intervals grow only when the take was good.
+// Rating again on the same day corrects the first answer: `from` is the box the day started with.
+// top: a tempo that a clean take does not push beyond.
 const STEPS = [1, 2, 4, 8, 16, 32];
-function rate(id, rating, bpm, now = new Date()) {
-  const s = data.skills[id] || { box: 0, log: [] };
-  s.box = rating === 'hard' ? 0 : rating === 'ok' ? Math.max(s.box, 1) : Math.min(STEPS.length - 1, s.box + 1);
+function rate(id, rating, bpm, now = new Date(), top = Infinity) {
+  const s = data.skills[id] || { box: 0, log: [], first: day(now) };
+  if (s.last !== day(now) || s.from === undefined) s.from = s.box;
+  s.box = rating === 'hard' ? 0 : rating === 'ok' ? Math.max(s.from, 1) : Math.min(STEPS.length - 1, s.from + 1);
   s.due = plus(STEPS[s.box], now);
   s.last = day(now);
   if (bpm) {
     s.log = [...s.log, [day(now), bpm, rating]].slice(-60);
-    s.bpm = rating === 'hard' ? Math.max(40, Math.round(bpm * 0.93)) : rating === 'clean' ? bpm + 4 : bpm;
+    s.bpm = rating === 'hard' ? Math.max(40, Math.round(bpm * 0.93)) : rating === 'clean' ? Math.max(bpm, Math.min(top, bpm + 4)) : bpm;
   }
   data.skills[id] = s;
   save();
   return s;
 }
+const forget = id => { delete data.skills[id]; save(); };
 const learned = id => !!data.skills[id];
 const due = (now = new Date()) => Object.entries(data.skills).filter(([, s]) => s.due <= day(now)).sort((a, b) => (a[1].due < b[1].due ? -1 : 1)).map(([id]) => id);
 const daysUntil = id => { const [y, m, d] = data.skills[id].due.split('-').map(Number); const n = new Date(); return Math.round((new Date(y, m - 1, d) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); };
@@ -83,5 +87,5 @@ function restore(text) {
   for (const [k, v] of Object.entries(file.data)) if (OTHER.test(k) && typeof v === 'string') { JSON.parse(k === 'music-library-theme' ? 'null' : v); localStorage.setItem(k, v); }
   data = read();
 }
-root.Store = { get data() { return data; }, get available() { return available; }, GOAL, day, plus, save, week, activeDays, weeksInARow, addMinutes, rate, learned, due, daysUntil, saveSong, removeSong, markTrick, interests, setInterests, score, backup, restore };
+root.Store = { get data() { return data; }, get available() { return available; }, GOAL, day, plus, save, week, activeDays, weeksInARow, addMinutes, rate, forget, learned, due, daysUntil, saveSong, removeSong, markTrick, interests, setInterests, score, backup, restore };
 })(typeof window === 'undefined' ? globalThis : window);
