@@ -115,7 +115,9 @@ let active = null;
 // sub (clicks per beat), gap [bars on, bars off], ramp {every, add, max}, countIn, once
 class Band {
   constructor(options) {
-    Object.assign(this, { bpm: 80, style: 'pop', parts: {}, clickOn: [0, 1, 2, 3], sub: 1, countIn: 0 }, options);
+    // An option that is present but undefined must not erase its default.
+    const given = Object.fromEntries(Object.entries(options).filter(([, v]) => v !== undefined));
+    Object.assign(this, { bpm: 80, style: 'pop', parts: {}, clickOn: [0, 1, 2, 3], sub: 1, countIn: 0 }, given);
     this.parts = { drums: true, bass: true, chords: true, click: false, ...options.parts };
   }
   get playing() { return active === this; }
@@ -222,7 +224,7 @@ class Band {
         }
       }
     }
-    if (!counting) this.onTick?.(this.step, this.next, sixteenth, d);
+    if (!counting) this.onTick?.(this.step, this.next, sixteenth, d, t);
     this.queue.push({ time: t, step: i, beat: i >> 2, index, bar: barNo, counting, silent, left });
     if (this.queue.length > 200) this.queue.splice(0, 100);
     this.next += sixteenth;

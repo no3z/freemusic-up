@@ -108,7 +108,8 @@ function sound(e, when, stepTime, { inst, ring, dest, drive } = {}) {
 // ---------- drawing ----------
 const COUNTS = { 1: [''], 2: ['', '&'], 3: ['', '&', 'a'], 4: ['', 'e', '&', 'a'] };
 const bendName = semis => (semis < 0.75 ? '¼' : semis === 1 ? '½' : semis === 2 ? 'full' : semis === 3 ? '1½' : String(semis / 2));
-function draw(tab, onpick) {
+const PICKS = { D: '↓', U: '↑' };
+function draw(tab, onpick, picks) {
   const { h, s } = root.UI;
   const gap = 16, top = 46, bottom = top + gap * (tab.strings - 1), height = bottom + 34;
   const groups = [];
@@ -161,6 +162,7 @@ function draw(tab, onpick) {
           if (mark) above = mark;
           if (n.flags.includes("'")) above = '•';
         }
+        if (!above && picks) above = PICKS[picks[e.index % picks.length]] || picks[e.index % picks.length];
         if (above) g.append(s('text', { x: cx, y: 34, class: 'over' }, above));
         g.addEventListener('click', () => onpick(e));
       } else g.append(s('text', { x: cx, y: (top + bottom) / 2 + 5, class: 'restmark' }, '–'));
@@ -183,10 +185,10 @@ const TONICS = { minor: ['A', 'Bb', 'B', 'C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', '
 // extra: more options for the player (a lesson adds its goal and remembers the tempo).
 function view(trick, extra = {}) {
   const { h, player } = root.UI;
-  const box = h('div.trick-play');
+  const box = h('div.trick-play'), stack = h('div.tab-stack');
   if (!trick.tab) return { node: box, player: null };
   const opts = { turns: false, drive: trick.inst === 'guitar' && !!trick.drive, lick: true };
-  let tab = parse(trick), shift = 0, sheet, fx = null, fxBus = null;
+  let tab = parse(trick), shift = 0, sheet, neck, fx = null, fxBus = null;
   const per = () => 4 / tab.grid; // sixteenths in one step
   const loop = () => tab.steps * per();
   const out = dest => { if (!opts.drive) return null; if (fxBus !== dest) { fx = root.Sound.drive(dest); fxBus = dest; } return fx; };
@@ -198,11 +200,12 @@ function view(trick, extra = {}) {
       const at = hit.bar * 16 + hit.step, mine = opts.turns && Math.floor(at / loop()) % 2 === 1;
       const pos = at % loop() / per();
       const e = tab.events.findLast(x => x.start <= pos + 0.01);
-      sheet.point(e ? e.index : -1);
+      point(e ? e.index : -1);
       status(opts.turns ? mine : null);
     } });
   p.band.length = tab.bars.length;
-  p.addEventListener('playing', e => { if (!e.detail) { sheet.point(-1); status(null); } });
+  const point = i => { sheet.point(i); neck?.point(i); };
+  p.addEventListener('playing', e => { if (!e.detail) { point(-1); status(null); } });
   p.band.onTick = (step, t, sixteenth, bus) => {
     const round = Math.floor(step / loop());
     if (!opts.lick || (opts.turns && round % 2)) return;
@@ -214,9 +217,13 @@ function view(trick, extra = {}) {
   };
   const redraw = () => {
     tab = parse(trick, shift);
-    const next = draw(tab, e => sound(e, root.Sound.ctx().currentTime + 0.02, Math.max(0.2, 0.9 / e.dur), { inst: trick.inst, drive: opts.drive ? root.Sound.drive() : null }));
-    if (sheet) sheet.replaceWith(next);
+    const next = draw(tab, e => { if (!p.band.playing) neck?.point(e.index); sound(e, root.Sound.ctx().currentTime + 0.02, Math.max(0.2, 0.9 / e.dur), { inst: trick.inst, drive: opts.drive ? root.Sound.drive() : null }); }, trick.picks);
     sheet = next;
+    sheet.hidden = trick.sheet === false;
+    // The same phrase on the neck, note by note.
+    const map = root.Guide?.tabNeck(tab, trick);
+    neck = map;
+    stack.replaceChildren(...[sheet, map?.node].filter(Boolean));
   };
   redraw();
   const toggle = (key, text) => h('button.toggle', { type: 'button', 'aria-pressed': String(opts[key]), onclick: e => { opts[key] = !opts[key]; e.currentTarget.setAttribute('aria-pressed', String(opts[key])); if (key !== 'drive') status(null); } }, text);
@@ -227,7 +234,7 @@ function view(trick, extra = {}) {
     if (trick.bars) p.setBars(moveBars(trick.bars, tonic, e.target.value));
   } }, TONICS[mode].filter(k => shiftFor(trick, k) !== null).map(k => h('option', { value: k, selected: k === tonic }, M.pretty(k) + (mode === 'minor' ? ' minor' : ' major')))));
   p.append(h('div.player-row.extras', {}, toggle('lick', trick.inst === 'bass' ? 'Bass line' : 'Guitar'), toggle('turns', 'Take turns'), trick.inst === 'guitar' && toggle('drive', 'Drive'), keySelect));
-  box.append(sheet, say, p);
+  box.append(stack, say, p);
   return { node: box, player: p };
 }
 // The same trick with the tempo you left it at, and the buttons that bring it back for review.

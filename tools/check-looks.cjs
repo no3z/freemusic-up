@@ -18,4 +18,10 @@ for (const id of ids) {
     for (const c of ['sun', 'coral', 'teal', 'blue', 'pink', 'violet', 'steel']) need('ink', c, 4.5);
   }
 }
+// A lost brace switches off every rule after it without a word.
+for (const f of fs.readdirSync(path.join(__dirname, '..')).filter(f => f.endsWith('.css'))) {
+  let depth = 0;
+  for (const c of file(f).replace(/\/\*[\s\S]*?\*\//g, '')) { depth += c === '{' ? 1 : c === '}' ? -1 : 0; assert(depth >= 0 && depth < 4, f + ': braces'); }
+  assert.equal(depth, 0, f + ': a brace is missing');
+}
 console.log(ids.length, 'styles,', pairs, 'colour pairs readable');

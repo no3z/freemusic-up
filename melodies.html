@@ -11,18 +11,22 @@
 <script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="melody.css">
+<link rel="stylesheet" href="guide.css">
+<script defer src="music.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="ui.js"></script>
+<script defer src="guide.js"></script>
 <script defer src="melody-picks.js"></script>
 <script defer src="melody-pop.js"></script>
-<script defer src="melody-folk.js"></script>
 <script defer src="melody.js"></script>
 <link rel="stylesheet" href="shell.css">
 <link rel="stylesheet" href="looks.css">
 </head>
 <body>
-<header class="top"><a class="skip-link" href="#main">Skip to content</a><div class="nav"><a class="brand" href="index.html"><svg viewBox="0 0 28 34" aria-hidden="true"><rect width="28" height="34" rx="6" fill="#ffc629"/><circle cx="14" cy="10.5" r="5.5" fill="#1a1c22"/><path d="M14 10.5l2.6-3.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="25" r="4.5" fill="#1a1c22"/></svg>Music Library</a><nav class="nav-links" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="8.5" r="2"/><path d="M9 16h6"/></svg><span>Today</span></a><a href="learn.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-.6 8 1.2C14 4.4 17 4 20 5v13c-3-1-6-.6-8 1.2C10 17.4 7 17 4 18zM12 6.2v13"/></svg><span>Learn</span></a><a href="tricks.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span>Tricks</span></a><a href="bridge.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8v11M21 8v11M3 15h18M3 9c4 5 14 5 18 0M9 12.5V15M15 12.5V15"/></svg><span>Bridge<span class="long"> lab</span></span></a><a href="jam.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2l2-6 4 13 3-9 2 4h3"/></svg><span>Jam</span></a><a href="games.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span>Games</span></a><a href="tools.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21l3-17h2l3 17zM9.5 14l8-8"/></svg><span>Tools</span></a><a href="library.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M14.5 4.5l4.5 15"/></svg><span>Library</span></a></nav><div class="inst-switch" role="group" aria-label="I play"><button type="button" value="guitar">Guitar</button><button type="button" value="bass">Bass</button></div><a class="find" href="library.html#find" aria-label="Search everything" title="Search everything ( / )"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></a><button type="button" class="look-toggle" aria-expanded="false" aria-controls="looks" aria-label="Style and size" title="Style and size">Aa</button></div><nav class="shelf" aria-label="Library"><div><a href="courses.html">Courses</a><a href="theory.html">Theory</a><a href="guitar.html">Guitar</a><a href="melodies.html" aria-current="page">Melodies</a><a href="songwriting.html">Songwriting</a><a href="reggae.html">Reggae &amp; Dub</a></div></nav></header>
+<header class="top"><a class="skip-link" href="#main">Skip to content</a><div class="nav"><a class="brand" href="index.html"><svg viewBox="0 0 28 34" aria-hidden="true"><rect width="28" height="34" rx="6" fill="#ffc629"/><circle cx="14" cy="10.5" r="5.5" fill="#1a1c22"/><path d="M14 10.5l2.6-3.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="25" r="4.5" fill="#1a1c22"/></svg>Music Library</a><nav class="nav-links" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="8.5" r="2"/><path d="M9 16h6"/></svg><span>Today</span></a><a href="learn.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-.6 8 1.2C14 4.4 17 4 20 5v13c-3-1-6-.6-8 1.2C10 17.4 7 17 4 18zM12 6.2v13"/></svg><span>Learn</span></a><a href="tricks.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span>Tricks</span></a><a href="melodies.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5l11-2v12.5"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="17.5" cy="15.5" r="2.6"/></svg><span>Melodies</span></a><a href="bridge.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8v11M21 8v11M3 15h18M3 9c4 5 14 5 18 0M9 12.5V15M15 12.5V15"/></svg><span>Bridge<span class="long"> lab</span></span></a><a href="jam.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2l2-6 4 13 3-9 2 4h3"/></svg><span>Jam</span></a><a href="games.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg><span>Games</span></a><a href="tools.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21l3-17h2l3 17zM9.5 14l8-8"/></svg><span>Tools</span></a><a href="library.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M10 4v16M14.5 4.5l4.5 15"/></svg><span>Library</span></a></nav><div class="inst-switch" role="group" aria-label="I play"><button type="button" value="guitar">Guitar</button><button type="button" value="bass">Bass</button></div><a class="find" href="library.html#find" aria-label="Search everything" title="Search everything ( / )"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></a><button type="button" class="look-toggle" aria-expanded="false" aria-controls="looks" aria-label="Style and size" title="Style and size">Aa</button></div></header>
 <section class="hero">
   <div class="wrap">
-    <div><h1>Melodies</h1><p>Play a guitar hook by ear or by tab. Then write your own.</p></div>
+    <div><h1>Melodies</h1><p>Famous tunes on the neck and in tab, note by note. Then write your own.</p></div>
     <svg viewBox="0 0 480 150" fill="none" aria-hidden="true">
       <defs><path id="string" d="M0 33C140 33 130 134 254 62S390 5 485 45"/>
       <linearGradient id="fade"><stop stop-color="#ffc629" stop-opacity="0"/><stop offset=".36" stop-color="#ffc629" stop-opacity=".7"/><stop offset=".75" stop-color="#ffc629" stop-opacity=".7"/><stop offset="1" stop-color="#ffc629" stop-opacity="0"/></linearGradient></defs>
@@ -42,7 +46,7 @@
     <div id="library">
       <div class="searchbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><input type="search" id="query" placeholder="Search title or artist" aria-label="Search title or artist"></div>
       <div class="selectors">
-        <select id="collection" aria-label="Collection"><option value="">All collections</option><option>Guided picks</option><option>Hit archive</option><option>Folk archive</option></select>
+        <select id="collection" aria-label="Collection"><option value="">All collections</option><option>Guided picks</option><option>Hit archive</option></select>
         <button id="saved" aria-pressed="false">☆ Saved</button>
         <select id="style" aria-label="Style"><option value="">All styles</option></select>
         <select id="level" aria-label="Difficulty"><option value="">All levels</option><option>Easy</option><option>Medium</option><option>Stretch</option></select>
@@ -59,9 +63,9 @@
     </div>
     <div id="song-player"></div>
     <details class="guide"><summary>How to read this tab</summary>
-      <p>The six lines are guitar strings. The thinnest string (high e) is at the top. Read from left to right. A number tells you which fret to press. Play <b>0</b> without pressing a fret.</p>
-      <p>Pick once for each number. Let the sound ring through a dot and mute it on a dash. The count above each string group shows where to tap your foot. Tap a fret number to hear just that note.</p>
-      <p>The player uses standard E A D G B E tuning. The note names show sounding pitches. Start at 60 BPM, loop a bar and add 5 BPM after three clean takes.</p>
+      <p>Each line is a string, with the thinnest at the top. Read from left to right. A number tells you which fret to press. Play <b>0</b> without pressing a fret.</p>
+      <p>Pick once for each number. Let the sound ring through a dot and mute it on a dash. The count above each string group shows where to tap your foot. Tap a fret number to hear just that note; Play goes on from there.</p>
+      <p>The player uses standard tuning. The note names show sounding pitches. Start at 60 BPM, loop a bar and add 5 BPM after three clean takes.</p>
     </details>
     <div class="tip"><h3 id="idea"></h3><p id="listen"></p><p><strong>Try it</strong> <span id="try"></span></p><a id="reference">Explore the source ↗</a></div>
     <div class="actions"><button id="random">Shuffle results</button><a href="#lab" id="remix">Vary this phrase →</a></div>
@@ -92,7 +96,7 @@
 </section>
 </main>
 <footer><div class="wrap"><strong>Music Library · Melodies</strong>
-  <p>Short guitar studies in standard tuning. Tempos, registers and rhythms are adapted for practice. Archive entries are automatic reductions and may differ from the recording.</p>
-  <p>Hit archive from <a href="https://picaxe.com/rtttl-ringtones-for-tune-command/">PICAXE Mixed Tunes 3</a>. Folk archive adapted from the <a href="https://doi.org/10.5281/zenodo.14692025">British Folk Database</a> by Adam Deedman and Mathieu Barthet, under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Four complete bars, simplified and moved into guitar range.</p>
+  <p>Short studies in standard tuning. Tempos, registers and rhythms are adapted for practice. Archive entries are automatic reductions and may differ from the recording.</p>
+  <p>Hit archive from <a href="https://picaxe.com/rtttl-ringtones-for-tune-command/">PICAXE Mixed Tunes 3</a>.</p>
 </div></footer>
 </body></html>

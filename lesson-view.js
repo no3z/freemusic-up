@@ -8,7 +8,6 @@ const PENT = [0, 3, 5, 7, 10];
 
 function picture(see) {
   const out = [];
-  let live = null;
   if (see.pattern) out.push(h('div.see-block', {}, see.patternLabel && h('p.caption', {}, see.patternLabel), pattern(see.pattern, see.patternLabel)));
   if (see.chords) out.push(h('div.chord-row', {}, see.chords.map(c => chordFig(c, { near: see.near }))));
   if (see.triads) out.push(h('div.chord-row', {}, see.triads.map(c => chordFig(c, { near: see.near, triad: true }))));
@@ -32,17 +31,14 @@ function picture(see) {
       const steps = n.scale === 'minorPent' ? PENT : M.MODES[n.scale].scale;
       const names = n.scale === 'minorPent' ? [[0, 1], [3, 3], [5, 4], [7, 5], [10, 7]].map(([st, d]) => M.spell(n.tonic, st, d)) : M.scaleNotes({ tonic: n.tonic, mode: n.scale });
       marks = scaleMarks(rootPc, steps, names, null, n.range);
-      if (n.live) live = c => scaleMarks(rootPc, steps, names, c, n.range);
     }
-    const map = neck({ from: n.from, to: n.to, marks, tuning: n.bass ? M.BASS : M.TUNING });
-    out.push(map);
-    if (live) { const make = live; live = c => map.update(make(c)); out.push(h('p.caption', {}, 'Press play: the notes of the current chord light up.')); }
+    out.push(neck({ from: n.from, to: n.to, marks, tuning: n.bass ? M.BASS : M.TUNING }));
   }
   if (see.text) out.push(h('div.song-line', {}, see.text.map(t => { const [name, n] = t.split(' '); return h('span', { style: `--n:${n}`, class: name.toLowerCase() }, h('b', {}, name), h('small', {}, n)); })));
-  return { nodes: out, live };
+  return out;
 }
 
-// compact: review mode, only the picture and the exercise.
+// compact: review mode, straight to the exercise; the idea and its picture wait behind a line.
 function view(lesson, { compact = false, onPlayer } = {}) {
   const skill = Store.data.skills[lesson.id];
   const pic = picture(lesson.see);
@@ -54,13 +50,12 @@ function view(lesson, { compact = false, onPlayer } = {}) {
     root.Sound.stop();
     const st = lesson.steps[i];
     const bpm = i === 2 && skill?.bpm ? skill.bpm : st.bpm;
-    let lastIndex = -1, sheet;
+    let sheet;
     const goal = lesson.target && i === 2 ? lesson.target + ' BPM' : null, onTempo = n => { if (i === 2) state.bpm = n; };
     if (st.tab) { const t = root.Tab.view({ inst: lesson.inst || 'guitar', ...st, bpm }, { target: goal, onTempo }); player = t.player; sheet = t.node; }
-    else player = UI.player({ ...st, bpm, parts: st.style === 'click' ? {} : st.parts || {}, target: goal, onTempo,
-      onStep: (hit, bar) => { if (pic.live && bar && hit.index !== lastIndex) { lastIndex = hit.index; pic.live(bar.chord); } } });
+    else { const g = root.Guide.exercise({ ...st, bpm }, { inst: lesson.inst, target: goal, onTempo }); player = g.player; sheet = g.node; }
     if (i === 2) state.bpm = bpm;
-    holder.replaceChildren(h('p.do', {}, st.do), sheet || player);
+    holder.replaceChildren(h('p.do', {}, st.do), sheet);
     [...tabs.children].forEach((t, k) => t.setAttribute('aria-pressed', String(k === i)));
     onPlayer?.(player);
   };
@@ -80,7 +75,8 @@ function view(lesson, { compact = false, onPlayer } = {}) {
   const idea = h('p.idea', {}); idea.innerHTML = lesson.idea; // our own markup, bold only
   const node = h('div.lesson' + (compact ? '.compact' : ''), {},
     !compact && h('p.lesson-why', {}, lesson.why),
-    h('section.lesson-part.two', {}, compact ? h('details', {}, h('summary', {}, 'Remind me of the idea'), idea) : h('div', {}, h('h3', {}, 'The idea'), idea), h('div.picture', {}, pic.nodes)),
+    compact ? h('section.lesson-part', {}, h('details', {}, h('summary', {}, 'Remind me of the idea'), idea, h('div.picture', {}, pic)))
+      : h('section.lesson-part.two', {}, h('div', {}, h('h3', {}, 'The idea'), idea), h('div.picture', {}, pic)),
     h('section.lesson-part.practice', {}, h('h3', {}, 'Play it'), tabs, holder),
     !compact && check(),
     !compact && h('section.lesson-part.use', {}, h('h3', {}, 'Use it today'), h('p', {}, lesson.use), lesson.link && h('a.link', { href: lesson.link[0] }, lesson.link[1] + ' →')),

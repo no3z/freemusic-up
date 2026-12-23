@@ -1,7 +1,7 @@
 // The session player: one block at a time, with a timer that keeps your real minutes.
 (() => {
 'use strict';
-const { h, keys, player, toast } = UI;
+const { h, keys, toast } = UI;
 const { WARMUPS, CREATE, byId } = Lessons;
 const root = document.getElementById('session');
 let session = Session.today();
@@ -59,9 +59,10 @@ function content(b) {
   if (b.type === 'warm') {
     const w = WARMUPS.find(x => x.id === b.ref);
     const list = h('ol.todo', {}, w.steps.map(t => h('li', {}, t)));
-    if (w.counter) return [list, minuteCounter(), next()];
-    current = player({ ...w, parts: w.style === 'click' ? {} : w.parts || { chords: false } });
-    return [list, current, next()];
+    if (w.counter) return [list, Guide.pair(), minuteCounter(), next()];
+    const st = { ...w, parts: w.parts || { chords: false } }, g = w.tab ? Tab.view({ inst: w.inst || 'guitar', ...st }) : Guide.exercise(st);
+    current = g.player;
+    return [list, g.node, next()];
   }
   if (b.type === 'trick') {
     const t = Tricks.byId(b.ref), v = Tab.practice(t, (r, s) => { back(Tricks.skill(t), s, true); finish(); });
@@ -73,8 +74,9 @@ function content(b) {
   if (b.type === 'game') { const box = h('div.game'); Games[b.ref](box); return [box, next()]; }
   const c = CREATE.find(x => x.id === b.ref);
   const where = c.page === 'bridge' ? ['bridge.html', 'Open the Bridge lab'] : ['jam.html', 'Open the Jam room'];
-  current = player({ bars: 'Am F C G', style: 'half', bpm: 84, parts: { bass: Session.path() !== 'bass' }, styles: Object.keys(Sound.STYLES).filter(k => k !== 'click') });
-  return [h('p.do', {}, c.text), current, h('p', {}, h('a.link', { href: where[0], target: '_blank' }, where[1] + ' in a new tab →')), next()];
+  const g = Guide.exercise({ bars: 'Am F C G', style: 'half', bpm: 84, strum: Guide.groove(Sound.STYLES.half, Session.path()), parts: { bass: Session.path() !== 'bass' } }, { inst: Session.path(), styles: Object.keys(Sound.STYLES).filter(k => k !== 'click') });
+  current = g.player;
+  return [h('p.do', {}, c.text), g.node, h('p', {}, h('a.link', { href: where[0], target: '_blank' }, where[1] + ' in a new tab →')), next()];
 }
 const next = () => h('div.rating', {}, h('button.primary', { type: 'button', onclick: finish }, session.blocks.every((_, i) => i === index || session.done.includes(i)) ? 'Finish session' : 'Done, next pedal'));
 

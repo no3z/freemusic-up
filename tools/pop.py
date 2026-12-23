@@ -11,7 +11,28 @@ import unicodedata
 import zipfile
 from pathlib import Path
 from fractions import Fraction
-from folk import fingering
+
+STRINGS = dict(zip("EADGBe", (40, 45, 50, 55, 59, 64)))
+
+
+def fingering(notes):
+    # Minimise position changes across the entire phrase, including open strings.
+    paths = {(0, 0): (0, [])}
+    for note in notes:
+        choices = {}
+        for i, (name, pitch) in enumerate(STRINGS.items()):
+            fret = note - pitch
+            if 0 <= fret <= 12:
+                def movement(previous):
+                    distance = abs(fret-previous) if fret and previous else 0
+                    return distance + max(0, distance-3)*2
+
+                cost, seq = min((score + abs(i-j)*1.25 + movement(previous), seq)
+                                for (j, previous), (score, seq) in paths.items())
+                choices[i, fret] = (cost + .19*fret + max(0, fret-5)*.8, seq+[name+str(fret)])
+        paths = choices
+    return iter(min(paths.values())[1])
+
 
 GROUPS = {
     'Electronic': "Daft Punk|Prodigy|The Prodigy|Fatboy Slim|Kraftwerk|Gigi D'Agostino|New Order|Faithless|Eiffel 65|Vengaboys|Barthezz|Darude|Scooter|Ian Van Dahl|Brooklyn Bounce|Sash|Moby|Benny Benassi|Da Rude|Chemical Brothers|The Chemical Brothers|Depeche Mode|Robert Miles|Jean Michel Jarre|Safri Duo|Air|Bomfunk MC's|ATB|Paul Van Dyk|LCD Soundsystem|Gorillaz|Alice Deejay|2 Unlimited",

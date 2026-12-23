@@ -184,31 +184,49 @@ const bassNote = c => { let n = 36 + c.bassPc; if (n < 40) n += 12; return n > 5
 const X = null;
 const f = s => [...s].map(ch => (ch === 'x' ? X : parseInt(ch, 36)));
 const OPEN = {
-  C: 'x32010', A: 'x02220', G: '320003', E: '022100', D: 'xx0232', Am: 'x02210', Em: '022000', Dm: 'xx0231',
+  E5: '022xxx', C: 'x32010', A: 'x02220', G: '320003', E: '022100', D: 'xx0232', Am: 'x02210', Em: '022000', Dm: 'xx0231',
   C7: 'x32310', A7: 'x02020', G7: '320001', E7: '020100', D7: 'xx0212', B7: 'x21202', Am7: 'x02010', Em7: '022030', Dm7: 'xx0211',
   Cmaj7: 'x32000', Fmaj7: 'xx3210', Gmaj7: '320002', Dmaj7: 'xx0222', Amaj7: 'x02120', Emaj7: '021100', Bm7: 'x20202',
   Asus4: 'x02230', Esus4: '022200', Dsus4: 'xx0233', Asus2: 'x02200', Dsus2: 'xx0230', E7sus4: '020200', A7sus4: 'x02030', D7sus4: 'xx0213',
   Cadd9: 'x32030', Am6: 'x02212', 'D/F#': '2x0232', 'C/E': '032010', 'G/B': 'x20033', 'Am/G': '3x2210', 'C/G': '332010', 'F/A': 'x03211', 'Am/C': 'x32210', 'D/A': 'x00232'
 };
-// Movable shapes, written with the root at fret 1; the string that holds the root is second.
+// Which finger holds each string of the open shapes: 1 index, 2 middle, 3 ring, 4 pinky, 0 none.
+const OPEN_FINGERS = {
+  E5: '012000', C: '032010', A: '001230', G: '210003', E: '023100', D: '000132', Am: '002310', Em: '012000', Dm: '000231',
+  C7: '032410', A7: '002030', G7: '320001', E7: '020100', D7: '000213', B7: '021304', Am7: '002010', Em7: '012030', Dm7: '000211',
+  Cmaj7: '032000', Fmaj7: '003210', Gmaj7: '320001', Dmaj7: '000123', Amaj7: '002130', Emaj7: '031200', Bm7: '010203',
+  Asus4: '001230', Esus4: '023400', Dsus4: '000134', Asus2: '001200', Dsus2: '000130', E7sus4: '020300', A7sus4: '002030', D7sus4: '000213',
+  Cadd9: '032040', Am6: '002314', 'D/F#': '100243', 'C/E': '032010', 'G/B': '010034', 'Am/G': '402310', 'C/G': '342010', 'F/A': '003211', 'Am/C': '042310', 'D/A': '000132'
+};
+// Movable shapes, written with the root at fret 1: frets, fingers, string of the root, fret of the root if not 1.
 const MOVABLE = {
-  '': [['133211', 0], ['x13331', 1]], m: [['133111', 0], ['x13321', 1]], 7: [['131211', 0], ['x13131', 1]], m7: [['131111', 0], ['x13121', 1]],
-  maj7: [['x13231', 1], ['1x221x', 0]], sus4: [['133311', 0], ['x13341', 1]], '7sus4': [['131311', 0], ['x13141', 1]], sus2: [['x13311', 1]],
-  6: [['x13333', 1]], m6: [['x13323', 1]], 9: [['x21222', 1, 2]], maj9: [['x3243x', 1, 3]], m9: [['x3133x', 1, 3]], add9: [['x1353x', 1]],
-  '9sus4': [['x11111', 1]], 13: [['1x1233', 0]], dim: [['x1232x', 1]], dim7: [['xx1212', 2]], m7b5: [['x1212x', 1]], aug: [['x3211x', 1, 3]], 5: [['133xxx', 0], ['x133xx', 1]]
+  '': [['133211', '134211', 0], ['x13331', '012341', 1]], m: [['133111', '134111', 0], ['x13321', '013421', 1]], 7: [['131211', '131211', 0], ['x13131', '013141', 1]], m7: [['131111', '131111', 0], ['x13121', '013121', 1]],
+  maj7: [['x13231', '013241', 1], ['1x221x', '103420', 0]], sus4: [['133311', '123411', 0], ['x13341', '012341', 1]], '7sus4': [['131311', '131411', 0], ['x13141', '013141', 1]], sus2: [['x13311', '013411', 1]],
+  6: [['x13333', '013333', 1]], m6: [['x13323', '013324', 1]], 9: [['x21222', '021333', 1, 2]], maj9: [['x3243x', '021430', 1, 3]], m9: [['x3133x', '021340', 1, 3]], add9: [['x1353x', '012430', 1]],
+  '9sus4': [['x11111', '011111', 1]], 13: [['1x1233', '101234', 0]], dim: [['x1232x', '012430', 1]], dim7: [['xx1212', '001324', 2]], m7b5: [['x1212x', '013240', 1]], aug: [['x3211x', '032110', 1, 3]], 5: [['133xxx', '134000', 0], ['x133xx', '013400', 1]]
 };
 
 function guitar(c, near = 1) {
   const key = Object.keys(OPEN).find(name => { const o = chord(name); return o.pc === c.pc && o.q === c.q && o.bassPc === c.bassPc; });
-  if (key && near <= 3) return { frets: f(OPEN[key]), open: true };
-  const shapes = (MOVABLE[c.q] || []).map(([shape, string, rootAt = 1]) => {
+  if (key && near <= 3) return { frets: f(OPEN[key]), fingers: f(OPEN_FINGERS[key]), open: true };
+  const shapes = (MOVABLE[c.q] || []).map(([shape, fingers, string, rootAt = 1]) => {
     let shift = mod(c.pc - TUNING[string]) - rootAt;
     const base = f(shape);
     while (Math.min(...base.filter(n => n !== null)) + shift < 1) shift += 12;
-    return { frets: base.map(n => (n === null ? null : n + shift)), open: false, at: rootAt + shift };
+    return { frets: base.map(n => (n === null ? null : n + shift)), fingers: f(fingers), open: false, at: rootAt + shift };
   });
   const pick = shapes.sort((a, b) => Math.abs(a.at - near) - Math.abs(b.at - near))[0];
   return pick || null;
+}
+// Fingers for a small grip: one flat finger where neighbours share the lowest fret, otherwise in order of fret.
+function grip(frets) {
+  const held = frets.map((n, i) => [n, i]).filter(([n]) => n).sort((a, b) => a[0] - b[0] || a[1] - b[1]), out = frets.map(() => 0);
+  if (!held.length) return out;
+  const low = held[0][0], flat = held.filter(([n]) => n === low);
+  const bar = flat.length > 1 && !frets.includes(0) && flat.at(-1)[1] - flat[0][1] === flat.length - 1;
+  let last = 0;
+  for (const [n, i] of held) out[i] = last = bar && n === low ? 1 : Math.max(last + 1, n - low + 1);
+  return out;
 }
 // Chord notes for a bass: the root on the E or A string and everything up to its octave in five frets.
 function bassShape(c) {
@@ -232,7 +250,7 @@ function triad(c, near = 5) {
     const pcs = [55 + a, 59 + b, 64 + d].map(mod);
     if (new Set(pcs).size !== 3 || !pcs.every(p => want.includes(p))) continue;
     const cost = Math.abs((a + b + d) / 3 - near);
-    if (!best || cost < best.cost) best = { frets: [X, X, X, a, b, d], cost, open: false, rootString: 3 + pcs.indexOf(c.pc) };
+    if (!best || cost < best.cost) best = { frets: [X, X, X, a, b, d], fingers: grip([X, X, X, a, b, d]), cost, open: false, rootString: 3 + pcs.indexOf(c.pc) };
   }
   return best;
 }

@@ -40,12 +40,15 @@ function chordFig(c, { near, triad, caption = true, play = true } = {}) {
   if (base > 1) fig.append(s('text', { x: left + sw * 5 + 15, y: top + fh / 2 + 4, class: 'base' }, base));
   // Barre: the lowest fret, when it covers both edges of the shape.
   const low = Math.min(...used), at = shape.frets.map((n, i) => (n === low ? i : -1)).filter(i => i >= 0);
-  if (!shape.open && !triad && at.length > 1 && used.length > 4) fig.append(s('rect', { x: left + sw * at[0] - 5.5, y: top + fh * (low - base + 0.5) - 5.5, width: sw * (at.at(-1) - at[0]) + 11, height: 11, rx: 5.5, class: 'barre' }));
+  if (!shape.open && !triad && at.length > 1 && used.length > 4) fig.append(s('rect', { x: left + sw * at[0] - 6.5, y: top + fh * (low - base + 0.5) - 6.5, width: sw * (at.at(-1) - at[0]) + 13, height: 13, rx: 6.5, class: 'barre' }));
   shape.frets.forEach((n, i) => {
     const x = left + sw * i;
     if (n === null) fig.append(s('text', { x, y: top - 8, class: 'mute' }, '×'));
     else if (n === 0) fig.append(s('circle', { cx: x, cy: top - 11, r: 4, class: 'openstring' }));
-    else fig.append(s('circle', { cx: x, cy: top + fh * (n - base + 0.5), r: 6, class: M.mod(M.TUNING[i] + n) === c.pc ? 'dot rootnote' : 'dot' }));
+    else {
+      const y = top + fh * (n - base + 0.5), rootnote = M.mod(M.TUNING[i] + n) === c.pc;
+      fig.append(s('circle', { cx: x, cy: y, r: 7, class: rootnote ? 'dot rootnote' : 'dot' }), s('text', { x, y: y + 3.4, class: rootnote ? 'deg on' : 'deg' }, shape.fingers[i]));
+    }
   });
   const label = caption && h('span.chord-name', {}, pretty(c.name));
   if (!play) return h('span.chord-fig', {}, label, fig);

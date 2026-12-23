@@ -8,13 +8,14 @@ const I = {
   learn: '<path d="M4 5c3-1 6-.6 8 1.2C14 4.4 17 4 20 5v13c-3-1-6-.6-8 1.2C10 17.4 7 17 4 18zM12 6.2v13"/>',
   tricks: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
   bridge: '<path d="M3 8v11M21 8v11M3 15h18M3 9c4 5 14 5 18 0M9 12.5V15M15 12.5V15"/>',
+  melodies: '<path d="M9 17.5V5l11-2v12.5"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="17.5" cy="15.5" r="2.6"/>',
   jam: '<path d="M4 12h2l2-6 4 13 3-9 2 4h3"/>',
   games: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
   tools: '<path d="M8 21l3-17h2l3 17zM9.5 14l8-8"/>',
   library: '<path d="M5 4v16M10 4v16M14.5 4.5l4.5 15"/>'
 };
-const MENU = [['index.html', 'Today', I.today], ['learn.html', 'Learn', I.learn], ['tricks.html', 'Tricks', I.tricks], ['bridge.html', 'Bridge<span class="long"> lab</span>', I.bridge], ['jam.html', 'Jam', I.jam], ['games.html', 'Games', I.games], ['tools.html', 'Tools', I.tools], ['library.html', 'Library', I.library]];
-const SHELF = [['courses.html', 'Courses'], ['theory.html', 'Theory'], ['guitar.html', 'Guitar'], ['melodies.html', 'Melodies'], ['songwriting.html', 'Songwriting'], ['reggae.html', 'Reggae &amp; Dub']];
+const MENU = [['index.html', 'Today', I.today], ['learn.html', 'Learn', I.learn], ['tricks.html', 'Tricks', I.tricks], ['melodies.html', 'Melodies', I.melodies], ['bridge.html', 'Bridge<span class="long"> lab</span>', I.bridge], ['jam.html', 'Jam', I.jam], ['games.html', 'Games', I.games], ['tools.html', 'Tools', I.tools], ['library.html', 'Library', I.library]];
+const SHELF = [['courses.html', 'Courses'], ['theory.html', 'Theory'], ['guitar.html', 'Guitar'], ['songwriting.html', 'Songwriting'], ['reggae.html', 'Reggae &amp; Dub']];
 const LOGO = '<svg viewBox="0 0 28 34" aria-hidden="true"><rect width="28" height="34" rx="6" fill="#ffc629"/><circle cx="14" cy="10.5" r="5.5" fill="#1a1c22"/><path d="M14 10.5l2.6-3.6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="14" cy="25" r="4.5" fill="#1a1c22"/></svg>';
 for (const page of fs.readdirSync(root).filter(f => f.endsWith('.html'))) {
   const file = path.join(root, page);

@@ -22,14 +22,42 @@
     try { localStorage.setItem('melodies.' + key, JSON.stringify(value)); }
     catch { /* The session remains usable when storage is disabled. */ }
   };
-  const strings = 'eBGDAE';
-  const tuning = [64,59,55,50,45,40];
+  // The tunes are written for guitar; on bass they move down and get their own fingering.
+  const bass = window.Site?.inst === 'bass';
+  const strings = bass ? 'GDAE' : 'eBGDAE';
+  const tuning = bass ? [43,38,33,28] : [64,59,55,50,45,40];
+  const written = t => [64,59,55,50,45,40]['eBGDAE'.indexOf(t[0])] + Number(t.slice(1));
   const names = ['C C♯ D E♭ E F F♯ G G♯ A B♭ B','Do Do♯ Re Mi♭ Mi Fa Fa♯ Sol Sol♯ La Si♭ Si'].map(s => s.split(' '));
   const tokens = tab => tab.match(/[EADGBe]\d+|[-.]/g);
   const pitch = t => tuning[strings.indexOf(t[0])] + Number(t.slice(1));
   const isNote = t => t !== '-' && t !== '.';
   const noteName = t => names[0][pitch(t)%12];
   const normalize = s => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function fit(list) {
+    const notes = list.filter(isNote);
+    if (!bass || !notes.length) return list;
+    const all = notes.map(written), low = Math.min(...all), high = Math.max(...all);
+    const down = [12,24].find(d => low-d>=tuning.at(-1) && high-d<=tuning[0]+14) ?? 12;
+    if (down===12 && notes.every(t => strings.includes(t[0]))) return list;
+    // The cheapest way through the phrase: few jumps along the neck, few across it.
+    let paths = [{cost:0, string:null, fret:0, seq:[]}];
+    for (const p of all) {
+      const next = [];
+      tuning.forEach((open,i) => {
+        const fret = p-down-open;
+        if (fret<0 || fret>21) return;
+        const best = paths.map(q => {
+          const far = fret && q.fret ? Math.abs(fret-q.fret) : 0;
+          return {q, cost:q.cost + (q.string===null ? 0 : Math.abs(i-q.string)*1.25) + far + Math.max(0,far-3)*2 + fret*.19 + Math.max(0,fret-7)*.8};
+        }).reduce((a,b) => b.cost<a.cost ? b : a);
+        next.push({cost:best.cost, string:i, fret, seq:[...best.q.seq, strings[i]+fret]});
+      });
+      paths = next;
+    }
+    const seq = paths.reduce((a,b) => b.cost<a.cost ? b : a).seq;
+    let k = 0;
+    return list.map(t => isNote(t) ? seq[k++] : t);
+  }
   const saved = new Set(read('saved', []));
   let spelling = read('solfege', false);
   let current, filtered, page = 0, onlySaved = false;
@@ -54,16 +82,10 @@
     register('Guided picks', title, artist, style, bpm, tab, meter, {listen,task,ref});
   for (const [title,artist,style,bpm,tab] of popTunes)
     register('Hit archive', title, artist, style, bpm, tab, '4/4');
-  for (const [title,year,style,meter,tab,file,credit] of folkTunes)
-    register('Folk archive',title,'British Folk Database · '+year,style,86,tab,meter,{file,credit});
 
   // One audio clock for both the plucked sound and the moving fret markers.
   let ac, session, preview;
-  function context() {
-    ac ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
-    return ac;
-  }
+  function context() { return ac = Sound.ctx(); }
   function stop() {
     if (!session) return;
     cancelAnimationFrame(session.frame);
@@ -75,24 +97,14 @@
     session = null;
   }
   function tone(out, midi, when, seconds, click = false) {
-    const f = 440 * 2**((midi-69)/12);
-    const amp = ac.createGain();
-    const length = click ? .038 : Math.max(.064, seconds*.97);
-    const peak = click ? .07 : .15;
-    amp.gain.setValueAtTime(0,when);
-    amp.gain.linearRampToValueAtTime(peak,when+.005);
-    amp.gain.exponentialRampToValueAtTime(peak*Math.exp(-length*2),when+length-.026);
-    amp.gain.exponentialRampToValueAtTime(.0001,when+length);
-    amp.connect(out);
-    for (const h of click ? [1] : [1,2,3,4]) {
-      const o = ac.createOscillator(), partial = ac.createGain();
-      o.frequency.value = f*h;
-      partial.gain.setValueAtTime([1,.44,.22,.11][h-1],when);
-      if (h>1) partial.gain.exponentialRampToValueAtTime(.0001,when+Math.min(length,1.3/h));
-      o.connect(partial).connect(amp);
-      o.start(when);
-      o.stop(when+length+.01);
-    }
+    if (!click) return Sound.pluck(midi, when, {dest:out, vel:bass?1.2:.85, length:Math.max(.12,seconds*.97), tone:bass?1900:5200});
+    const o = ac.createOscillator(), amp = ac.createGain();
+    o.frequency.value = 440 * 2**((midi-69)/12);
+    amp.gain.setValueAtTime(.16,when);
+    amp.gain.exponentialRampToValueAtTime(.0001,when+.04);
+    o.connect(amp).connect(out);
+    o.start(when);
+    o.stop(when+.05);
   }
   function audition(t) {
     stop();
@@ -106,7 +118,7 @@
   }
   function grid(tune) {
     const [num,den] = tune.meter.split('/').map(Number);
-    let list=tokens(tune.tab), steps=tune.steps;
+    let list=tune.fitted?tokens(tune.tab):fit(tokens(tune.tab)), steps=tune.steps;
     // Collapse pairs of sixteenths when every attack falls on an eighth.
     if (steps===16 && list.every((v,i)=> !(i%2) || v==='.' || (v==='-' && list[i-1]==='-'))) {
       list = list.filter((_,i)=>!(i%2));
@@ -123,7 +135,7 @@
     const group=el('div','transport');
     const play=button('▶  Play',start);
     play.className='start';
-    const loop=button('↻  Loop',()=>pressed(loop,loop.getAttribute('aria-pressed')!=='true'));
+    const loop=button('↻  Loop',()=>{pressed(loop,loop.getAttribute('aria-pressed')!=='true');roll.build();});
     const click=button('Click',()=>pressed(click,click.getAttribute('aria-pressed')!=='true'));
     click.title='Metronome';
     pressed(loop,false);
@@ -139,7 +151,7 @@
     scope.setAttribute('aria-label','Bars to play');
     scope.add(new Option('All bars',0));
     for (let i=1;i<=barCount;i++) scope.add(new Option('Bar '+i,i));
-    scope.onchange=()=>{stop(); if (+scope.value) pressed(loop,true);};
+    scope.onchange=()=>{stop(); at=-1; if (+scope.value) pressed(loop,true); roll.build(); neck?.point(-1);};
     group.append(play,loop,click,speed,scope);
     const tabs=el('div','score');
     const meta=el('div','tab-info');
@@ -173,7 +185,7 @@
         for (const s of strings) {
           const line=el('span','string');
           if (t[0]===s) {
-            const n=button(t.slice(1),()=>audition(t));
+            const n=button(t.slice(1),()=>pick(i));
             n.setAttribute('aria-label',noteName(t)+', string '+(strings.indexOf(s)+1)+', fret '+t.slice(1));
             line.append(n);
           }
@@ -194,70 +206,194 @@
       }
     }
     spell();
-    notation.onchange=()=>{spelling=notation.value==='1';save('solfege',spelling);spell();};
+    notation.onchange=()=>{spelling=notation.value==='1';save('solfege',spelling);spell();neck?.refresh();roll.build();};
     const legend=el('div','legend','0  open string     ·  sustain     –  rest');
-    root.replaceChildren(group,meta,tabs,legend);
+    // The same notes on the neck. A held note stays lit until the next one.
+    const events=list.map(t=>({notes:isNote(t)?[{string:strings.indexOf(t[0])+1,fret:Number(t.slice(1)),ops:[]}]:[]}));
+    const attackAt=i=>{while(i>0 && list[i]==='.') i--;return i;};
+    const barOf=i=>Math.floor(i/bar)*bar;
+    const neck=window.Guide?.path(events,{tuning:[...tuning].reverse(),text:midi=>names[+spelling][midi%12],group:i=>events.slice(barOf(i),barOf(i)+bar)});
+    const dock=el('div','dock');
+    dock.append(group);
+    if(neck) dock.append(neck.node);
+    const first=()=>Math.max(0,+scope.value-1)*bar;
+    const last=()=>scope.value==='0'?list.length:first()+bar;
+    const roll=roller();
+    dock.append(roll.node);
+    // The rolling tab: the notes slide to a fixed line and sound as they cross it.
+    // The loop is drawn several times in a row, so that it has no seam.
+    function roller() {
+      const node=el('div','roll'), belt=el('div','belt'), line=el('div','head');
+      const cell=steps===8?46:31, gap=27, top=34, height=top+gap*(strings.length-1)+44;
+      const svg=(tag,attrs,text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(text!==undefined)n.textContent=text;return n;};
+      node.style.height=height+'px';
+      const back=el('div','lanes');
+      [...strings].forEach((s,i)=>{const row=el('span','',s);row.style.top=top+i*gap+'px';back.append(row);});
+      const letters=back.cloneNode(true);
+      letters.className='letters';
+      node.append(back,belt,line,letters);
+      let spots=[], from=0, end=0, lit;
+      function build() {
+        from=first(); end=last(); spots=[]; lit=null;
+        const size=end-from, again=loop.getAttribute('aria-pressed')==='true', copies=again?Math.ceil(1500/(size*cell))+1:1;
+        const lead=again?1:0;
+        const fig=svg('svg',{width:(copies+lead)*size*cell+cell,height,'aria-hidden':'true'});
+        for(let c=-lead;c<copies;c++) {
+          const box=svg('g',{class:c<0?'before':c>0?'after':''});
+          const x0=(c+lead)*size*cell;
+          for(let j=0;j<size;j++) {
+            const i=from+j, x=x0+j*cell, t=list[i];
+            if(i%bar===0) box.append(svg('line',{x1:x,x2:x,y1:top-12,y2:top+gap*(strings.length-1)+12,class:'edge'}));
+            if((i%bar)%beat===0) box.append(svg('text',{x:x+13,y:15,class:'num'},(i%bar)/beat+1));
+            if(!isNote(t)) continue;
+            let stop=i+1; while(stop<end && list[stop]==='.') stop++;
+            const y=top+strings.indexOf(t[0])*gap, g=svg('g',{class:'spot'});
+            g.append(svg('rect',{x:x+1,y:y-12,width:(stop-i)*cell-5,height:24,rx:9}),
+              svg('text',{x:x+13,y:y+6,class:'fret'},t.slice(1)),
+              svg('text',{x:x+13,y:height-8,class:'name'},names[+spelling][pitch(t)%12]));
+            g.addEventListener('click',()=>pick(i));
+            if(c===0) spots.push({g,i,stop});
+            box.append(g);
+          }
+          if(c===copies-1) box.append(svg('line',{x1:x0+size*cell,x2:x0+size*cell,y1:top-12,y2:top+gap*(strings.length-1)+12,class:'edge'}));
+          fig.append(box);
+        }
+        belt.style.left=`calc(var(--head) - ${lead*size*cell}px)`;
+        belt.replaceChildren(fig);
+        node.classList.remove('looped');
+        move(at>=from && at<end?at:from,false);
+      }
+      // p: the place in the tune, with decimals. sounding: light the note under the line.
+      function move(p,sounding=true,round=0) {
+        belt.style.transform=`translate3d(${-(p-from)*cell}px,0,0)`;
+        node.classList.toggle('looped',round>0);
+        const now=sounding?spots.find(s=>p>=s.i && p<s.stop):null;
+        if(now===lit) return;
+        lit?.g.classList.remove('now'); now?.g.classList.add('now'); lit=now;
+      }
+      return {node,build,move};
+    }
+    // One note at a time, at your own pace. Play goes on from the note you choose.
+    let at=-1;
+    function pick(i) {
+      if(session?.play===play && i>=first() && i<last()) return session.seek(i);
+      stop();
+      at=i;
+      audition(list[i]);
+      active?.classList.remove('now');
+      active=columns[i];
+      active.classList.add('now');
+      neck?.point(i);
+      if(i<first() || i>=last()) {scope.value='0';roll.build();}
+      roll.move(i);
+    }
+    const step=by=>{
+      const spots=list.flatMap((t,i)=>isNote(t) && i>=first() && i<last()?[i]:[]);
+      if(!spots.length) return;
+      const k=spots.indexOf(session?.play===play?attackAt(session.pos??first()):at);
+      stop();
+      pick(spots[k<0?(by>0?0:spots.length-1):(k+by+spots.length)%spots.length]);
+    };
+    const prev=button('‹ Note',()=>step(-1)), next=button('Note ›',()=>step(1));
+    prev.setAttribute('aria-label','Play the previous note');
+    next.setAttribute('aria-label','Play the next note');
+    const pair=el('span','steps');
+    pair.append(prev,next);
+    speed.before(pair);
+    const views=el('div','views');
+    views.setAttribute('role','group');
+    views.setAttribute('aria-label','What to show');
+    const show=v=>{
+      root.dataset.view=v;
+      for(const b of views.children) pressed(b,b.value===v);
+    };
+    for(const [v,text] of [['both','Neck + tab'],['neck','Neck'],['tab','Tab']]) {
+      const b=button(text,()=>{save('view',v);show(v);});
+      b.value=v;
+      views.append(b);
+    }
+    meta.prepend(views);
+    show(neck?read('view','both'):'tab');
+    root.replaceChildren(meta,dock,tabs,legend);
     let active;
+    roll.build();
     function start() {
-      const same=session?.play===play;
+      const same=session?.play===play, chosen=at;
       stop();
       if (same) return;
       if (!list.some(isNote)) return;
       const audio=context();
-      const gain=audio.createGain();
+      let gain=audio.createGain();
       gain.connect(audio.destination);
-      const from=Math.max(0,+scope.value-1)*bar;
-      const end=scope.value==='0'?list.length:from+bar;
-      let pos=from, nextTime=audio.currentTime+.055;
-      const queue=[];
+      const from=first(), end=last();
+      let pos=chosen>=from && chosen<end?chosen:from, nextTime=audio.currentTime+.12, round=0;
+      let queue=[], shown=null, heard=0;
+      const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
       group.classList.add('playing');
       play.textContent='■  Stop';
       pressed(play,true);
+      const box=dock.getBoundingClientRect();
+      if(box.top<0 || box.bottom>innerHeight) dock.scrollIntoView({block:'start',behavior:calm?'auto':'smooth'});
       function schedule() {
-        while (nextTime<audio.currentTime+.105) {
+        while (nextTime<audio.currentTime+(document.hidden?1.2:.12)) {
           if (pos===end) {
             if (loop.getAttribute('aria-pressed')!=='true') break;
             pos=from;
+            round++;
           }
           const duration=60/(+tempo.value*beat);
           if (pos%beat===0 && click.getAttribute('aria-pressed')==='true')
             tone(gain,pos%bar===0?91:84,nextTime,.04,true);
           let attack=pos;
-          if (pos===from && list[pos]==='.') while (attack>0 && list[attack]==='.') attack--;
+          if ((pos===from || !shown && !queue.length) && list[pos]==='.') while (attack>0 && list[attack]==='.') attack--;
           if (isNote(list[attack])) {
-            let last=pos+1;
-            while(last<end && list[last]==='.') last++;
-            tone(gain,pitch(list[attack]),nextTime,(last-pos)*duration);
+            let stop=pos+1;
+            while(stop<end && list[stop]==='.') stop++;
+            tone(gain,pitch(list[attack]),nextTime,(stop-pos)*duration);
           }
-          queue.push({pos,time:nextTime});
+          queue.push({pos,time:nextTime,duration,round});
           pos++;
           nextTime+=duration;
         }
       }
       function follow() {
-        const now=audio.currentTime;
-        while(queue.length && queue[0].time<=now) {
+        // What is heard now left the computer a moment ago. That delay is known late, so never go back.
+        const now=heard=Math.max(heard,audio.currentTime-(audio.outputLatency||0));
+        let fresh=false;
+        while(queue.length && queue[0].time<=now) {shown=queue.shift();session.pos=shown.pos;fresh=true;}
+        if(fresh) {
           active?.classList.remove('now');
-          const index=queue.shift().pos;
-          active=columns[index];
-          if (index===from || active.previousElementSibling.classList.contains('gutter')) {
-            const box=active.getBoundingClientRect();
-            const top=group.offsetHeight+12;
-            if (box.bottom>innerHeight-12 || box.top<top)
-              window.scrollBy({top:box.top-top,behavior:'instant'});
-          }
+          active=columns[shown.pos];
           active.classList.add('now');
+          neck?.point(attackAt(shown.pos));
         }
+        if(shown) roll.move(shown.pos+(calm?0:Math.min(.999,Math.max(0,(now-shown.time)/shown.duration))),true,shown.round);
         if (pos===end && now>=nextTime && loop.getAttribute('aria-pressed')!=='true') return stop();
         session.frame=requestAnimationFrame(follow);
       }
+      // Jump to another note without stopping.
+      function seek(i) {
+        // The notes already on their way fall silent.
+        const old=gain;
+        old.gain.setTargetAtTime(0,audio.currentTime,.01);
+        setTimeout(()=>old.disconnect(),150);
+        gain=session.gain=audio.createGain();
+        gain.connect(audio.destination);
+        pos=i;
+        queue=[];
+        nextTime=audio.currentTime+.06;
+        schedule();
+      }
       function reset() {
         active?.classList.remove('now');
+        neck?.point(-1);
+        at=-1;
+        roll.move(from,false);
         group.classList.remove('playing');
         play.textContent='▶  Play';
         pressed(play,false);
       }
-      session={play,gain,reset,interval:setInterval(schedule,25)};
+      session={play,gain,reset,seek,interval:setInterval(schedule,25)};
       schedule();
       follow();
     }
@@ -383,12 +519,10 @@
     $('idea').textContent=idea;
     $('listen').textContent=listen;
     $('try').textContent=task;
-    const ref=t.ref || (t.file?'https://doi.org/10.5281/zenodo.14692025':
-      t.collection==='Hit archive'?'https://picaxe.com/rtttl-ringtones-for-tune-command/':'');
+    const ref=t.ref || (t.collection==='Hit archive'?'https://picaxe.com/rtttl-ringtones-for-tune-command/':'');
     $('reference').hidden=!ref;
     $('reference').href=ref;
-    $('origin').textContent=t.file ? 'Four-bar excerpt · '+t.file+(t.credit?' · '+t.credit:'') :
-      t.collection==='Hit archive'?'Simplified from a ringtone melody. The practice grid and suggested tempo may differ from the recording.':'Short guitar arrangement · practice tempo';
+    $('origin').textContent=t.collection==='Hit archive'?'Simplified from a ringtone melody. The practice grid and suggested tempo may differ from the recording.':'Short arrangement · practice tempo';
     showSave();
     player($('song-player'),t);
     save('recent',t.id);
@@ -459,10 +593,10 @@
     $('lessons').append(card);
   });
   const initial=['B1','.','B3','e0','-','e3','e0','.'];
-  let seed=read('motif',initial), variation='New ending';
+  let seed=fit(read('motif',initial)), variation='New ending';
   function position(n) {
     // Keep the new line on the first five frets whenever possible.
-    const v=Math.max(40,Math.min(76,n));
+    const v=Math.max(tuning.at(-1),Math.min(tuning[0]+12,n));
     const i=tuning.findIndex(root=>root<=v);
     return strings[i]+(v-tuning[i]);
   }
@@ -499,7 +633,7 @@
       input.add(new Option('Rest','-'));
       if (i && seed[i-1]!=='-') input.add(new Option('Hold','.'));
       else if(value==='.') value=seed[i]='-';
-      for(let n=40;n<=76;n++) {
+      for(let n=tuning.at(-1);n<=tuning[0]+12;n++) {
         const pos=position(n);
         input.add(new Option(names[0][n%12]+(Math.floor(n/12)-1),pos));
       }
@@ -519,11 +653,11 @@
     const answer=fn();
     $('explain').textContent=!seed.some(isNote)?'Choose a note in at least one step to start.':
       explain+(variation==='New ending'&&seed.join()===answer.join()?' Your motif already lands on that note.':'')+
-      (variation==='Sequence'||variation==='Mirror'?' The guitar range here is E2 to E5. Notes outside it stop at the edge.':'');
-    player($('lab-player'),{steps:8,tab:seed.join('')+answer.join(''),meter:'4/4',bpm:92});
+      (variation==='Sequence'||variation==='Mirror'?(bass?' The range here is E1 to G3.':' The guitar range here is E2 to E5.')+' Notes outside it stop at the edge.':'');
+    player($('lab-player'),{fitted:true,steps:8,tab:seed.join('')+answer.join(''),meter:'4/4',bpm:92});
   }
   for(const name in transforms)$('transforms').append(button(name,()=>{variation=name;lab();}));
-  $('restore').onclick=()=>{seed=initial.slice();variation='New ending';$('seed').textContent='Your motif';lab();};
+  $('restore').onclick=()=>{seed=fit(initial);variation='New ending';$('seed').textContent='Your motif';lab();};
   $('remix').onclick=()=>{
     const {list,steps}=grid(current);
     const span=steps/8;

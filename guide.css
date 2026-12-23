@@ -1,0 +1,52 @@
+/* The moving picture of an exercise (guide.js). Colours come from shell.css, so it works on every page. */
+.guided { display: grid; gap: 14px; } .session .guided { margin-bottom: 18px; }
+.g { display: grid; gap: 12px; min-width: 0; font-family: var(--body); color: var(--fg); }
+.g ul, .g p { margin: 0; }
+.g-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+.g-name { display: flex; align-items: baseline; gap: 10px; min-width: 5.2rem; } .g-chord { font: var(--display-w, 400) 2.7rem/1 var(--display); } .g-num { font: var(--display-w, 400) 1.5rem/1 var(--display); color: var(--soft); }
+.g-next { flex: 1 1 250px; color: var(--soft); font-weight: 600; min-height: 1.5em; } .g-next b { color: var(--fg); }
+.g-cue { font: var(--display-w, 400) 1.25rem/1 var(--display); padding: 9px 15px; border-radius: calc(var(--r, 1) * 10px); background: var(--sun); color: #1a1c22; } .g-cue:empty { display: none; } .g-cue.rest { background: var(--edge); color: var(--fg); }
+.g-stage { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(210px, 1fr); gap: 12px 24px; align-items: center; } .g-stage.one { grid-template-columns: minmax(0, 1fr); } .g-stage > div { min-width: 0; }
+
+/* neck */
+.g-neck { overflow-x: auto; scrollbar-width: thin; } .g-neck svg { display: block; width: 100%; min-width: var(--min); max-width: var(--w); height: auto; }
+.g-wood { fill: #6b4630; } .g-inlay { fill: #e8ddc96b; } .g-fret { stroke: #cfd4da; stroke-width: 2; } .g-nut { stroke: #f3efe6; stroke-width: 7; } [data-theme="light"] .g-nut { stroke: #d9d2c2; }
+.g-string { stroke: #dfe3e8; } .g-string.off { opacity: .3; }
+.g-neck text { font: 700 14px var(--body); text-anchor: middle; } .g-no { fill: var(--soft); font-size: 12.5px !important; } .g-end { fill: var(--fg); font-size: 17px !important; } .g-end.root { fill: var(--bad); }
+.g-finger, .g-ghost { opacity: 0; transition: transform .16s ease-out, opacity .12s; } .g-finger.on { opacity: 1; }
+.g-finger rect { fill: var(--sun); stroke: #1a1c22; stroke-width: 1.5; } .g-finger text { fill: #1a1c22; font-size: 15px; font-weight: 800; }
+.g-finger.stay rect { fill: #58e0a8; }
+.g-ghost { transition: none; } .g-ghost.on { opacity: 1; } .g-ghost rect { fill: #0006; stroke: #fff; stroke-width: 2; stroke-dasharray: 5 4; } .g-ghost text { fill: #fff; }
+.g-root, .g-label { visibility: hidden; } .g-root { fill: none; stroke: #ff7d52; stroke-width: 3; } .on > .g-root.on { visibility: visible; }
+.g-label { fill: #1a1c22; } .g-notes .on > .g-label { visibility: visible; } .g-notes .g-finger text, .g-notes .g-ghost text { visibility: hidden; }
+.g-flat { fill: #ffffff52; stroke: #fff; stroke-width: 2; stroke-dasharray: 6 5; }
+.g-dot { visibility: hidden; } .g-dot.on { visibility: visible; } .g-dot circle { stroke: #1a1c22; stroke-width: 1; } .g-dot text { fill: #1a1c22; font-size: 13px; }
+.g-dot.tone circle { fill: var(--sun); } .g-dot.root circle { fill: var(--coral); } .g-dot.soft circle { fill: #b9a392; r: 9.5px; } .g-dot.soft text { font-size: 11px; } .g-dot.aim circle { fill: #58e0a8; r: 14px; }
+.g-dot.dim circle { fill: #b9a392; r: 8.5px; opacity: .55; } .g-dot.dim text { font-size: 10px; opacity: .75; }
+.g-path .tone circle { fill: #cdb9a4; r: 10.5px; } .g-path .tone text { font-size: 12px; } .g-dot.now circle { fill: var(--sun); stroke: #fff; stroke-width: 3; r: 15px; } .g-dot.now text { font-size: 16px; } .g-dot.then circle { fill: #2b1c13; stroke: var(--sun); stroke-width: 2.5; r: 12px; } .g-dot.then text { fill: #fff; }
+.g-arrow { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .g-word { fill: #fff; text-anchor: start !important; font-size: 12.5px !important; paint-order: stroke; stroke: #2b1c13; stroke-width: 4px; }
+.g-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-top: 8px; } .g-hint { color: var(--soft); font-size: .9rem; }
+.g-picks { display: flex; flex-wrap: wrap; gap: 6px; } .g .g-picks button { border: 2px solid var(--edge); background: transparent; color: var(--fg); border-radius: calc(var(--r, 1) * 10px); min-height: 40px; min-width: 48px; padding: 4px 11px; font: var(--display-w, 400) 1.05rem/1 var(--display); cursor: pointer; } .g .g-picks button[aria-pressed="true"] { border-color: var(--fg); background: var(--fg); color: var(--panel); }
+.g-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: calc(var(--r, 1) * 10px); background: var(--sunk); margin-left: auto; } .g .g-seg button { border: 0; background: none; color: var(--soft); min-height: 34px; padding: 3px 11px; border-radius: calc(var(--r, 1) * 8px); font: 700 .88rem/1 var(--body); cursor: pointer; } .g .g-seg button[aria-pressed="true"] { background: var(--fg); color: var(--panel); }
+
+/* what each finger does */
+.g-rows { list-style: none; padding: 0; display: grid; gap: 7px; font-size: 1rem; line-height: 1.35; } .g-rows li { display: flex; gap: 10px; align-items: flex-start; } .g-rows li > i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sun); color: #1a1c22; font: 800 .88rem/1 var(--body); } .g-rows .free { color: var(--soft); } .g-rows .free > i { background: var(--edge); color: var(--fg); } .g-rows .g-play { font-weight: 600; border-top: 1px solid var(--edge); padding-top: 8px; } .g-rows .g-play:only-child { border: 0; padding: 0; }
+
+/* strumming lane */
+.g-foot { display: grid; gap: 9px; } .g-foot:empty { display: none; }
+.g-lane { max-width: 760px; } .g-cells { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+.g-cell { position: relative; display: grid; grid-template-rows: 48px auto; justify-items: center; align-items: center; padding: 7px 0 5px; border-radius: calc(var(--r, 1) * 9px); background: var(--sunk); color: var(--fg); min-width: 0; } .g-cell.beat { box-shadow: inset 0 3px 0 var(--soft); }
+.g-cell svg { height: 46px; max-width: 100%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .g-cell b { font: var(--display-w, 400) 1.6rem/1 var(--display); grid-row: 1; } .g-cell small { grid-row: 2; font-size: .85rem; line-height: 1.2; color: inherit; min-height: 1.2em; } .g-cell.beat small { font-weight: 800; }
+.g-cell i { position: absolute; top: 6px; left: 0; right: 0; text-align: center; font-style: normal; font: 800 .66rem/1 var(--body); } .g-cell i:empty { display: none; }
+.g-cell.down, .g-cell.pick, .g-cell.bass { background: var(--sun); color: #1a1c22; } .g-cell.up { background: var(--blue); color: #1a1c22; } .g-cell.muted { background: var(--edge); } .g-cell.muted svg { stroke-width: 3; } .g-cell .cross { stroke-width: 3; }
+.g-cell.miss svg { opacity: .22; stroke-dasharray: 4 6; } .g-cell.rest small, .g-cell.miss small { color: var(--soft); }
+.g-cell.now { outline: 4px solid var(--fg); outline-offset: 0; z-index: 1; } .g-cell.now:is(.down, .up, .pick, .bass) { transform: scale(1.07); }
+.g-drum { position: relative; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; margin-top: 6px; } .g-drum small { grid-column: 1 / -1; font-size: .82rem; font-weight: 600; color: var(--soft); line-height: 1; } .g-drum i { height: 9px; border-radius: 4px; background: var(--sunk); } .g-drum .on { background: var(--coral); }
+.g-legend { display: flex; flex-wrap: wrap; gap: 3px 18px; color: var(--soft); font-size: .92rem; line-height: 1.4; } .g-legend b { color: var(--fg); } .g-legend i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; vertical-align: -1px; } .g-legend i.root { background: var(--coral); } .g-legend i.tone { background: var(--sun); } .g-legend i.soft { background: #b9a392; } .g-legend i.aim { background: #58e0a8; }
+.g-tip { font-weight: 600; max-width: 62ch; }
+@media (max-width: 760px) {
+  .g-stage { grid-template-columns: minmax(0, 1fr); } .g-chord { font-size: 2.2rem; } .g-cells { gap: 2px; } .g-cell svg { height: 40px; } .g-cell { grid-template-rows: 42px auto; } .g-cell b { font-size: 1.25rem; } .g-cell.now { outline-width: 3px; }
+  .tab-stack .tab { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; } .tab-stack .tab-bar { flex: none !important; max-width: none !important; }
+  .g-rows { gap: 5px; font-size: .97rem; } .g-drum { gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .g * { transition: none !important; } }

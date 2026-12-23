@@ -16,7 +16,7 @@ try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch { /* 
 const q = new URLSearchParams(location.hash.slice(1)); if (q.get('chords')) state.bars = q.get('chords').slice(0, 160);
 state.inst = Site.inst;
 if (!Object.hasOwn(Sound.STYLES, state.style)) state.style = 'pop';
-let list = [], key, play, map, last;
+let list = [], key, play, map, last, guide;
 
 const ZONES = { all: [0, 12], open: [0, 4], five: [4, 8], seven: [7, 11] };
 function marks(c) {
@@ -35,6 +35,13 @@ function follow(bar, hit) {
   $('now').textContent = pretty(bar.chord.name); $('then').textContent = pretty(next.chord.name);
   $('third').textContent = bar.chord.tones[1] ? pretty(bar.chord.tones[1]) : '';
 }
+// How to play the groove: the hand on each chord and the strum, or the notes of the bass line.
+const groove = () => Guide.groove(Sound.STYLES[state.style], state.inst);
+const how = () => guide.setStrum(groove(), Sound.STYLES[state.style]);
+function drawGuide() {
+  guide = Guide.view(Guide.spec({ bars: list, style: state.style, strum: groove(), drums: true }, state.inst));
+  $('hands').replaceChildren(guide.node);
+}
 function draw() {
   const { chords, bad } = M.parseList(state.bars);
   $('bad').hidden = !bad.length && chords.length > 0;
@@ -45,8 +52,9 @@ function draw() {
   $('keysay').replaceChildren('Key: ', h('b', {}, M.keyName(key)), '. Solo with ', h('b', {}, `${pretty(key.tonic)} ${M.minorish(key.mode) ? 'minor' : 'major'} pentatonic`), '.');
   if (!play) {
     // On bass, the band leaves the bass line to you.
-    play = player({ bars: list, style: state.style, bpm: state.bpm, parts: { bass: state.inst !== 'bass' }, styles: Object.keys(Sound.STYLES).filter(k => k !== 'click'), onTempo: n => { state.bpm = n; keep(); }, onStep: (hit, bar) => bar && follow(bar, hit) });
-    play.addEventListener('change', e => { if (e.target.matches('select')) { state.style = e.target.value; keep(); } });
+    play = player({ bars: list, style: state.style, bpm: state.bpm, parts: { bass: state.inst !== 'bass' }, styles: Object.keys(Sound.STYLES).filter(k => k !== 'click'), onTempo: n => { state.bpm = n; keep(); }, onStep: (hit, bar) => { if (bar) follow(bar, hit); guide.at(hit); } });
+    play.addEventListener('change', e => { if (e.target.matches('select')) { state.style = e.target.value; how(); keep(); } });
+    play.addEventListener('playing', e => { if (!e.detail) guide.stop(); });
     let began = 0;
     play.addEventListener('playing', e => { if (e.detail) began = Date.now(); else if (began) { Store.addMinutes((Date.now() - began) / 60000); began = 0; } });
     addEventListener('pagehide', () => Sound.stop());
@@ -59,6 +67,7 @@ function draw() {
     if (state.inst === 'bass') $('shapes-title').textContent = 'Chord notes under your hand';
   }
   last = null; follow(list[0]);
+  drawGuide();
   $('shapes').replaceChildren(...[...new Map(chords.map(c => [c.name, c])).values()].map(c => shapeFig(c)));
   $('tobridge').href = 'bridge.html#' + new URLSearchParams({ loop: chords.slice(0, 8).map(c => c.name).join(' '), bpm: state.bpm, style: state.style });
   for (const [id, k] of [['show', 'show'], ['zone', 'zone']]) document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', String(b.value === state[k])));
