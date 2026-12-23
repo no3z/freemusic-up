@@ -15,6 +15,7 @@
 <script defer src="sound.js"></script>
 <script defer src="store.js"></script>
 <script defer src="ui.js"></script>
+<script defer src="takes.js"></script>
 <script defer src="jam.js"></script>
 <link rel="stylesheet" href="shell.css">
 </head>
@@ -26,6 +27,7 @@
   <div class="stack">
     <section class="panel"><h2><label for="bars">Chords, one per bar</label></h2><input type="text" id="bars" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160"><p id="bad" class="error" role="alert" hidden></p><p id="keysay" class="caption"></p><div id="presets" class="pills examples" aria-label="Ready-made progressions"></div></section>
     <section id="player" aria-label="Band"></section>
+    <section class="panel" id="record"><h2>Record yourself</h2></section>
     <section class="panel"><div class="now-next"><b id="now"></b><span>its third is <strong id="third"></strong></span><span>next <strong id="then"></strong></span></div>
       <div class="neck-tools"><div id="inst" class="seg small" role="group" aria-label="Instrument"><button type="button" value="guitar">Guitar</button><button type="button" value="bass">Bass</button></div><div id="show" class="seg small" role="group" aria-label="Notes to show"><button type="button" value="tones">Chord notes</button><button type="button" value="pent">+ pentatonic</button><button type="button" value="scale">+ full scale</button></div><div id="zone" class="seg small" role="group" aria-label="Part of the neck"><button type="button" value="all">Whole neck</button><button type="button" value="open">Frets 0–4</button><button type="button" value="five">4–8</button><button type="button" value="seven">7–11</button></div></div>
       <div id="neck"></div><p class="legend"><span><i style="background:var(--coral)"></i>root</span><span><i style="background:var(--sun)"></i>chord note: safe to land on</span><span><i style="background:#b9a392"></i>scale note: good on the way</span></p></section>

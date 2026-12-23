@@ -41,6 +41,7 @@ const T = (url, title, topics, text, inst = null) => ({ kind: 'tool', url, title
 const TOOLS = [
   T('bends.html', 'Bend lab', 'bends pentatonic ear blues', 'Every bend of the pentatonic, with a microphone check', 'guitar'),
   T('jam.html', 'Jam room', 'pentatonic groove blues funk reggae jazz', 'Backing track for any chords and the notes to play'),
+  T('jam.html#record', 'Record yourself', 'groove tone ear', 'Record over the band, listen back with separate volumes and keep your takes'),
   T('bridge.html', 'Bridge lab', 'songs theory chords', 'Type your chorus, get a bridge'),
   T('games.html#ear', 'Ear game', 'ear chords', 'Name the chord you hear'),
   T('games.html#neck', 'Neck game', 'neck', 'Find the notes against the clock, on guitar or bass'),

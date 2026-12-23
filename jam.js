@@ -51,6 +51,7 @@ function draw() {
     play.addEventListener('playing', e => { if (e.detail) began = Date.now(); else if (began) { Store.addMinutes((Date.now() - began) / 60000); began = 0; } });
     addEventListener('pagehide', () => Sound.stop());
     $('player').append(play);
+    $('record').append(Takes.panel(play, () => ({ title: list.slice(0, 8).map(b => b.chord.name).join(' ') + (list.length > 8 ? ' …' : ''), bars: state.bars, style: play.band.style, bpm: play.band.bpm, inst: state.inst })));
   } else { play.setBars(list); play.setBpm(state.bpm); play.band.style = state.style; play.querySelector('select').value = state.style; }
   if (drawn !== state.inst) {
     map = neck({ from: 0, to: 12, tuning: state.inst === 'bass' ? M.BASS : M.TUNING, label: 'Notes to play over the current chord' });

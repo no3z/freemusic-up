@@ -112,7 +112,7 @@ function summary() {
     h('h1', { tabindex: '-1' }, 'Board complete'),
     h('p.big', {}, `${mins < 1 ? 'Less than a minute' : mins + (mins === 1 ? ' minute' : ' minutes')} today. `, left > 0 ? `${left} more ${left === 1 ? 'day' : 'days'} to reach your week.` : 'Your week is complete.'),
     nextUp && h('p', {}, 'Next time: ', h('b', {}, nextUp.title), '.'),
-    h('p', {}, 'Record one minute of whatever sounded best today. In a month you will be glad you did.'),
+    h('p', {}, h('a.link', { href: 'jam.html#record' }, 'Record one minute'), ' of whatever sounded best today. In a month you will be glad you did.'),
     h('div.actions', {}, h('a.button', { href: 'index.html' }, 'Back to today'), h('a.button.quiet', { href: 'jam.html' }, 'Keep jamming'))));
   root.querySelector('h1').focus();
 }

@@ -3,7 +3,7 @@
 (root => {
 'use strict';
 const M = root.Music;
-let ac, out, noise;
+let ac, out, master, noise;
 const strings = new Map();
 
 function ctx() {
@@ -11,7 +11,7 @@ function ctx() {
     ac = new (root.AudioContext || root.webkitAudioContext)();
     out = ac.createDynamicsCompressor();
     out.threshold.value = -14; out.ratio.value = 4;
-    const master = ac.createGain();
+    master = ac.createGain();
     master.gain.value = 0.9;
     out.connect(master).connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
@@ -256,9 +256,11 @@ function drive(dest) {
   return input;
 }
 const dead = (when, vel = 1, dest) => { ctx(); hiss(when, 0.2 * vel, 0.035, 'bandpass', 1500, dest); };
+// The raw microphone: speech processing would eat the notes.
+const mic = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
 // Follows the pitch at the microphone: calls back with Hz or null, returns a function that stops it.
 async function listen(onPitch, { size = 4096, lowHz, highHz } = {}) {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const stream = await mic();
   stop(); ctx();
   const an = ac.createAnalyser(), source = ac.createMediaStreamSource(stream), buf = new Float32Array(an.fftSize = size);
   source.connect(an);
@@ -276,5 +278,5 @@ const cue = good => { ctx(); const t = ac.currentTime + 0.01; if (good) { beep(t
 const chime = () => { ctx(); [76, 83, 88].forEach((n, i) => pluck(n, ac.currentTime + 0.02 + i * 0.12, { vel: 0.5 })); };
 const stop = () => active?.stop();
 
-root.Sound = { ctx, Band, STYLES, drive, dead, listen, pluck, strum, playChord, playNotes, cue, chime, stop, lengthOf, now: () => ac.currentTime, latency: () => (ac.outputLatency || 0) + (ac.baseLatency || 0), get active() { return active; } };
+root.Sound = { ctx, Band, STYLES, drive, dead, mic, master: () => { ctx(); return master; }, listen, pluck, strum, playChord, playNotes, cue, chime, stop, lengthOf, now: () => ac.currentTime, latency: () => (ac.outputLatency || 0) + (ac.baseLatency || 0), get active() { return active; } };
 })(window);
